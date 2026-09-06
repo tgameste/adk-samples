@@ -1,0 +1,3 @@
+interface:
+  display_name: "FDA Drug Evidence"
+  short_description: "Retrieve FDA labeling, FAERS signals, NDC, recalls, and regulatory drug evidence."

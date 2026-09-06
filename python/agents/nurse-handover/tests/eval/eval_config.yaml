@@ -1,0 +1,8 @@
+metrics_to_run:
+  - tool_use_quality
+  - hallucination
+  - cites_handover_control_plane
+
+custom_metrics:
+  - name: cites_handover_control_plane
+    custom_function_file: cites_handover_control_plane.py

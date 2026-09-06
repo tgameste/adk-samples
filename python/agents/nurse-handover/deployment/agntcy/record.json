@@ -1,0 +1,143 @@
+{
+  "authors": [
+    "Gopala Dhar <gopalad@google.com>",
+    "Naveen Poosarla <naveenpoosarla@google.com>",
+    "Pablo Gaeta <pablogaeta@google.com>"
+  ],
+  "created_at": "2026-08-24T23:19:09Z",
+  "description": "Nursing documentation assistant. Generates ISBAR shift-handover reports and maternal follow-up documents from a FHIR record, and can log observations, append notes, or correct existing resources on the chart when the nurse asks. Every write requires the nurse's explicit confirmation.",
+  "domains": [
+    {
+      "id": 905,
+      "name": "healthcare/health_information_systems"
+    },
+    {
+      "id": 904,
+      "name": "healthcare/patient_management_systems"
+    }
+  ],
+  "modules": [
+    {
+      "artifact": {
+        "data": "eyJjYXBhYmlsaXRpZXMiOnt9LCJkZWZhdWx0SW5wdXRNb2RlcyI6WyJ0ZXh0L3BsYWluIl0sImRlZmF1bHRPdXRwdXRNb2RlcyI6WyJ0ZXh0L3BsYWluIl0sImRlc2NyaXB0aW9uIjoiTnVyc2luZyBkb2N1bWVudGF0aW9uIGFzc2lzdGFudC4gR2VuZXJhdGVzIElTQkFSIHNoaWZ0LWhhbmRvdmVyIHJlcG9ydHMgYW5kIG1hdGVybmFsIGZvbGxvdy11cCBkb2N1bWVudHMgZnJvbSBhIEZISVIgcmVjb3JkLCBhbmQgY2FuIGxvZyBvYnNlcnZhdGlvbnMsIGFwcGVuZCBub3Rlcywgb3IgY29ycmVjdCBleGlzdGluZyByZXNvdXJjZXMgb24gdGhlIGNoYXJ0IHdoZW4gdGhlIG51cnNlIGFza3MuIEV2ZXJ5IHdyaXRlIHJlcXVpcmVzIHRoZSBudXJzZSdzIGV4cGxpY2l0IGNvbmZpcm1hdGlvbi4iLCJuYW1lIjoibnVyc2VfaGFuZG92ZXJfYXNzaXN0YW50IiwicHJlZmVycmVkVHJhbnNwb3J0IjoiSlNPTlJQQyIsInByb3RvY29sVmVyc2lvbiI6IjAuMy4wIiwic2tpbGxzIjpbeyJkZXNjcmlwdGlvbiI6IlRvcC1sZXZlbCBMTE0gcmVhc29uaW5nIGNhcGFiaWxpdHkgb2YgdGhlIGFnZW50LiIsImlkIjoibnVyc2VfaGFuZG92ZXJfYXNzaXN0YW50IiwibmFtZSI6Im1vZGVsIiwidGFncyI6WyJsbG0iXX0seyJkZXNjcmlwdGlvbiI6Ikxpc3QgY2FyZSBwZXJpb2RzIGF2YWlsYWJsZSBmb3IgcmVwb3J0aW5nIGZvciBhIGdpdmVuIHBhdGllbnQuIiwiaWQiOiJudXJzZV9oYW5kb3Zlcl9hc3Npc3RhbnQtbGlzdF9hdmFpbGFibGVfc2hpZnRzIiwibmFtZSI6Imxpc3RfYXZhaWxhYmxlX3NoaWZ0cyIsInRhZ3MiOlsibGxtIiwidG9vbHMiXX0seyJkZXNjcmlwdGlvbiI6Ikxpc3QgYWxsIHBhdGllbnRzIHRoZSBhdXRoZW50aWNhdGVkIG51cnNlIGNhbiByZXBvcnQgb24uIiwiaWQiOiJudXJzZV9oYW5kb3Zlcl9hc3Npc3RhbnQtbGlzdF9wYXRpZW50cyIsIm5hbWUiOiJsaXN0X3BhdGllbnRzIiwidGFncyI6WyJsbG0iLCJ0b29scyJdfSx7ImRlc2NyaXB0aW9uIjoiR2VuZXJhdGUgYW4gSVNCQVIgc2hpZnQgZW5kb3JzZW1lbnQgcmVwb3J0IGZvciBhIGdpdmVuIHBhdGllbnQgYW5kIHNoaWZ0IHdpbmRvdy4iLCJpZCI6Im51cnNlX2hhbmRvdmVyX2Fzc2lzdGFudC1nZW5lcmF0ZV9zaGlmdF9lbmRvcnNlbWVudCIsIm5hbWUiOiJnZW5lcmF0ZV9zaGlmdF9lbmRvcnNlbWVudCIsInRhZ3MiOlsibGxtIiwidG9vbHMiXX0seyJkZXNjcmlwdGlvbiI6IlJlcG9ydCBhIHBhdGllbnQncyBjdXJyZW50IHByZWduYW5jeSByaXNrIGNsYXNzaWZpY2F0aW9uIGFuZCBpdHMgY29udHJpYnV0aW5nIGZhY3RvcnMuIiwiaWQiOiJudXJzZV9oYW5kb3Zlcl9hc3Npc3RhbnQtZ2V0X21hdGVybmFsX3Jpc2tfc3RhdHVzIiwibmFtZSI6ImdldF9tYXRlcm5hbF9yaXNrX3N0YXR1cyIsInRhZ3MiOlsibGxtIiwidG9vbHMiXX0seyJkZXNjcmlwdGlvbiI6IkRyYWZ0IHR3byBmb2xsb3ctdXAgY2FyZSBkb2N1bWVudHMgKHBhdGllbnQgbGV0dGVyICsgT0IgbWVtbykgZm9yIGEgcHJlZ25hbmN5IHJpc2sgY2xhc3NpZmljYXRpb24uIiwiaWQiOiJudXJzZV9oYW5kb3Zlcl9hc3Npc3RhbnQtZ2VuZXJhdGVfbWF0ZXJuYWxfY2FyZV9kb2N1bWVudHMiLCJuYW1lIjoiZ2VuZXJhdGVfbWF0ZXJuYWxfY2FyZV9kb2N1bWVudHMiLCJ0YWdzIjpbImxsbSIsInRvb2xzIl19XSwic3VwcG9ydHNBdXRoZW50aWNhdGVkRXh0ZW5kZWRDYXJkIjpmYWxzZSwidXJsIjoiaHR0cHM6Ly9udXJzZS1oYW5kb3Zlci1hMmEtNjg5NjMyMDA5MjQwLnVzLWNlbnRyYWwxLnJ1bi5hcHAiLCJ2ZXJzaW9uIjoiMC4wLjEifQ==",
+        "digest": "sha256:d99b79f158bfd6441d6c545917842ee8f33e76e38ba1f6670950c13e20511841",
+        "media_type": "application/json",
+        "size": 1789
+      },
+      "data": {
+        "card_data": {
+          "capabilities": {},
+          "defaultInputModes": [
+            "text/plain"
+          ],
+          "defaultOutputModes": [
+            "text/plain"
+          ],
+          "description": "Nursing documentation assistant. Generates ISBAR shift-handover reports and maternal follow-up documents from a FHIR record, and can log observations, append notes, or correct existing resources on the chart when the nurse asks. Every write requires the nurse's explicit confirmation.",
+          "name": "nurse_handover_assistant",
+          "preferredTransport": "JSONRPC",
+          "protocolVersion": "0.3.0",
+          "skills": [
+            {
+              "description": "Top-level LLM reasoning capability of the agent.",
+              "id": "nurse_handover_assistant",
+              "name": "model",
+              "tags": [
+                "llm"
+              ]
+            },
+            {
+              "description": "List care periods available for reporting for a given patient.",
+              "id": "nurse_handover_assistant-list_available_shifts",
+              "name": "list_available_shifts",
+              "tags": [
+                "llm",
+                "tools"
+              ]
+            },
+            {
+              "description": "List all patients the authenticated nurse can report on.",
+              "id": "nurse_handover_assistant-list_patients",
+              "name": "list_patients",
+              "tags": [
+                "llm",
+                "tools"
+              ]
+            },
+            {
+              "description": "Generate an ISBAR shift endorsement report for a given patient and shift window.",
+              "id": "nurse_handover_assistant-generate_shift_endorsement",
+              "name": "generate_shift_endorsement",
+              "tags": [
+                "llm",
+                "tools"
+              ]
+            },
+            {
+              "description": "Report a patient's current pregnancy risk classification and its contributing factors.",
+              "id": "nurse_handover_assistant-get_maternal_risk_status",
+              "name": "get_maternal_risk_status",
+              "tags": [
+                "llm",
+                "tools"
+              ]
+            },
+            {
+              "description": "Draft two follow-up care documents (patient letter + OB memo) for a pregnancy risk classification.",
+              "id": "nurse_handover_assistant-generate_maternal_care_documents",
+              "name": "generate_maternal_care_documents",
+              "tags": [
+                "llm",
+                "tools"
+              ]
+            }
+          ],
+          "supportsAuthenticatedExtendedCard": false,
+          "url": "https://nurse-handover-a2a-689632009240.us-central1.run.app",
+          "version": "0.0.1"
+        },
+        "card_schema_version": "v1.0.0"
+      },
+      "name": "integration/a2a"
+    }
+  ],
+  "name": "nurse_handover_assistant",
+  "schema_version": "1.0.0",
+  "skills": [
+    {
+      "id": 10202,
+      "name": "natural_language_processing/natural_language_generation/summarization"
+    },
+    {
+      "id": 10303,
+      "name": "natural_language_processing/information_retrieval_synthesis/knowledge_synthesis"
+    },
+    {
+      "id": 10301,
+      "name": "natural_language_processing/information_retrieval_synthesis/fact_extraction"
+    },
+    {
+      "id": 1403,
+      "name": "tool_interaction/tool_use_planning"
+    },
+    {
+      "id": 1402,
+      "name": "tool_interaction/workflow_automation"
+    }
+  ],
+  "version": "0.0.1",
+  "locators": [
+    {
+      "type": "url",
+      "urls": [
+        "https://nurse-handover-a2a-689632009240.us-central1.run.app"
+      ]
+    },
+    {
+      "type": "source_code",
+      "urls": [
+        "https://github.com/google/adk-samples/tree/main/python/agents/nurse-handover"
+      ]
+    }
+  ]
+}

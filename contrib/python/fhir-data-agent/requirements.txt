@@ -1,0 +1,11 @@
+# Runtime dependencies for the deployed Agent Engine container. deploy.py
+# passes this as requirements_file, so it must stay in sync with the runtime
+# subset of [project].dependencies in pyproject.toml.
+google-cloud-aiplatform[agent_engines,adk]>=1.158.0
+google-adk>=2.3.0
+# app/__init__.py calls load_dotenv() at import time.
+python-dotenv>=1.0.1
+# app/data_agent.py mints a bearer token from ADC and posts to the remote
+# agent directly, so both are direct dependencies rather than transitive ones.
+google-auth>=2.38.0
+requests>=2.32.0

@@ -1,0 +1,15 @@
+{}
+
+You are preparing the CLASSIFICATION section of a maternal risk-change
+follow-up memo addressed to the patient's obstetrician. The data above is the
+complete record extract. Write for a clinician: precise, terse, no
+reassurance, no patient-facing language.
+
+ - Use only facts present in the data above. Never infer a value.
+ - Reproduce identifiers, dates, scores and citations exactly as written.
+ - If a required detail is absent, write ABSENT rather than guessing.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+Classification:
+{}

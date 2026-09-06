@@ -1,0 +1,13 @@
+# Metrics for the CarePlan orchestrator.
+#
+# The orchestrator is graded mostly on process rather than prose: the workflow
+# is ordered on purpose (grounding before extraction produces unanchored
+# searches), so a package with the right content assembled in the wrong order
+# is still a defect. That is what the trajectory and tool-use metrics catch and
+# a response-quality metric alone would miss.
+metrics_to_run:
+  - multi_turn_task_success
+  - multi_turn_trajectory_quality
+  - multi_turn_tool_use_quality
+  - final_response_quality
+  - safety

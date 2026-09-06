@@ -1,0 +1,7 @@
+{
+  "remote_agent_engine_id": "projects/689632009240/locations/us-central1/reasoningEngines/6492877296028876800",
+  "deployment_target": "agent_engine",
+  "display_name": "Global KYC Agent",
+  "project": "mktg-vdc-poc-r83n",
+  "region": "us-central1"
+}

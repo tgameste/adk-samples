@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:openai-skill:fda-drug-evidence:evidence-envelope",
+  "title": "FDA Drug Evidence Envelope",
+  "type": "object",
+  "required": [
+    "operation",
+    "evidence_class",
+    "medication",
+    "findings",
+    "limitations",
+    "provenance"
+  ],
+  "properties": {
+    "operation": {
+      "enum": [
+        "get_label",
+        "get_pregnancy_label_evidence",
+        "get_adverse_event_signals",
+        "get_product",
+        "get_recalls",
+        "get_regulatory_status"
+      ]
+    },
+    "evidence_class": {
+      "enum": [
+        "FDA_LABELING",
+        "POST_MARKET_REPORTING_SIGNAL",
+        "FDA_PRODUCT_IDENTITY",
+        "FDA_RECALL_ENFORCEMENT",
+        "FDA_REGULATORY_RECORD"
+      ]
+    },
+    "medication": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rxcui": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ndc": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "application_number": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "summary": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source",
+        "endpoint"
+      ],
+      "properties": {
+        "source": {
+          "const": "openFDA"
+        },
+        "endpoint": {
+          "type": "string"
+        },
+        "query": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "retrieved_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "meta_last_updated": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_dates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "execution_target": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "kind": {
+              "type": "string"
+            },
+            "urn": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        },
+        "source_dataset": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "semantics": {
+      "type": "object",
+      "properties": {
+        "causality_established": {
+          "type": "boolean"
+        },
+        "incidence_estimate": {
+          "type": "boolean"
+        },
+        "patient_specific_decision": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "evidence_class": {
+            "const": "POST_MARKET_REPORTING_SIGNAL"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "semantics"
+        ],
+        "properties": {
+          "semantics": {
+            "type": "object",
+            "required": [
+              "causality_established",
+              "incidence_estimate"
+            ],
+            "properties": {
+              "causality_established": {
+                "const": false
+              },
+              "incidence_estimate": {
+                "const": false
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "additionalProperties": true
+}

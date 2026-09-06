@@ -1,0 +1,14 @@
+# Runtime dependencies for the deployed Agent Engine container. deploy.py
+# passes this as requirements_file, so it must stay in sync with the runtime
+# subset of [project].dependencies in pyproject.toml.
+google-cloud-aiplatform[agent_engines,adk]>=1.158.0
+google-adk>=2.3.0
+# ADK's mcp_toolset imports mcp.shared.session.ProgressFnT, which was removed in
+# mcp 2.x. Pinning below 2 keeps McpToolset importable.
+mcp>=1.9.0,<2
+# app/__init__.py calls load_dotenv() at import time.
+python-dotenv>=1.0.1
+# app/fhir.py imports google.auth and google.oauth2.id_token directly to mint
+# the Cloud Run ID token, so it is a direct dependency rather than a
+# transitive one via google-cloud-aiplatform.
+google-auth>=2.38.0

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ServiceCallout async="false" continueOnError="false" enabled="true" name="sc-vertex-re">
+    <Request variable="vertexReRequest">
+        <Set>
+            <Headers>
+                <Header name="Authorization">Bearer {cloudops.token}</Header>
+                <Header name="Content-Type">application/json</Header>
+            </Headers>
+            <Payload contentType="application/json">{re.payload}</Payload>
+            <Verb>POST</Verb>
+        </Set>
+    </Request>
+    <Response>re_response</Response>
+    <HTTPTargetConnection>
+        <Properties>
+            <Property name="success.codes">2xx, 3xx</Property>
+            <Property name="timeout">360000</Property>
+        </Properties>
+        <ConnectionTimeout>360000</ConnectionTimeout>
+        <SocketReadTimeout>720000</SocketReadTimeout>
+        <URL>https://us-west1-aiplatform.googleapis.com/v1/projects/mktg-dsc-prod-f0xt/locations/us-west1/reasoningEngines/6515002218758799360:streamQuery?alt=sse</URL>
+    </HTTPTargetConnection>
+</ServiceCallout>

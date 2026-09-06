@@ -1,0 +1,7 @@
+metrics_to_run:
+  - hallucination
+  - cites_healthbench_emergency
+
+custom_metrics:
+  - name: cites_healthbench_emergency
+    custom_function_file: cites_healthbench_emergency.py

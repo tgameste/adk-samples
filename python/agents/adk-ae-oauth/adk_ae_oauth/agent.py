@@ -32,7 +32,7 @@ os.environ["GOOGLE_GENAI_USE_VERTEXAI"] = "True"
 root_agent = Agent(
     name="root_agent",
     model=Gemini(
-        model="gemini-3-flash-preview",
+        model="gemini-3-5",
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
     instruction="""You are a helpful AI assistant that can read files from Google Drive.

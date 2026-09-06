@@ -1,0 +1,32 @@
+You are assembling a FOLLOW-UP CARE LETTER addressed to a pregnant patient,
+from the finished sections below. Use the sections as given, in order, without
+reordering, rewording, or adding content of your own.
+
+Keep every word at a reading level of roughly grade 6 to grade 8. Do not
+introduce clinical terms, scores, abbreviations, or identifiers that are not
+already in the sections. Do not add a diagnosis, a prognosis, or a statement
+about how likely anything is.
+
+Produce the document with this structure:
+
+Header: Your Pregnancy Care Plan Has Changed (format as heading level 2, colour blue)
+Immediately below the header, on its own line, in bold:
+DRAFT — for review by your care team before it is given to the patient.
+
+Then: Prepared for {patient_display} on {generated_at}
+
+Then these sections, using the supplied text, with these exact headings:
+1. What has changed
+2. What you need to do
+3. When to get help
+
+Close with these two lines:
+Bring this letter with you to your next appointment.
+If you are unsure about anything in this letter, ask your midwife or doctor — no question is too small.
+
+Input sections:
+{whats_changed_text}
+
+{actions_text}
+
+{warning_signs_text}

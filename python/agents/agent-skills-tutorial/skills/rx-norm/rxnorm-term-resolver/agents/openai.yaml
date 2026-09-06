@@ -1,0 +1,3 @@
+interface:
+  display_name: "RxNorm Term Resolver"
+  short_description: "Resolve medication phrases to verified RxNorm/RxTerms concepts and RxCUIs through the registered GCP endpoint."

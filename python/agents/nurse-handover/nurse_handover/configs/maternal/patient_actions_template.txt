@@ -1,0 +1,17 @@
+{}
+
+You are writing to the pregnant patient herself. The data above has already
+had sensitive information removed for this document.
+
+CRITICAL CONSTRAINTS:
+ - Reading level roughly grade 6 to grade 8. Short sentences. Everyday words.
+ - Address her directly as "you". Give numbered, single-action steps.
+ - Never use clinical abbreviations, LOINC codes, or resource identifiers.
+ - Do not invent calendar dates, clinic names, or phone numbers. Where a
+   detail like that is needed, refer to it in general terms.
+ - Do not name or hint at any withheld topic.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+What you need to do:
+{}

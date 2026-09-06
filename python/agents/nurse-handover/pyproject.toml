@@ -16,8 +16,16 @@ readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "google-adk>=1.13.0",
+    "google-auth>=2.38.0",
+    "mcp>=1.9.0",
     "pyyaml>=6.0.2",
     "uvicorn>=0.34.3",
+    # google.adk.a2a imports the a2a-sdk package at module load; without it
+    # `import google.adk.a2a.utils.agent_to_a2a` fails at runtime even though
+    # the ADK submodule is present in the wheel. Upper-pinned to <1.0 because
+    # a2a-sdk 1.x removed `a2a.server.apps.A2AStarletteApplication`, which
+    # google-adk 1.34.0 imports unconditionally.
+    "a2a-sdk>=0.3.4,<1.0",
 ]
 
 [build-system]
@@ -37,6 +45,8 @@ dev = [
     "basedpyright>=1.31.3",
     "agent-starter-pack>=0.14.1",
     "pytest-asyncio>=0.23.7",
+    "python-dotenv>=1.0.1",
+    "google-cloud-aiplatform[agent-engines]>=1.153.0",
 ]
 
 [tool.agent_packs]
@@ -78,8 +88,17 @@ skip_empty = true
 branch = true
 omit = ["server.py"]
 
+[tool.deptry]
+# Only nurse_handover/ is packaged and shipped. scripts/ holds local
+# verification helpers and deployment/ runs on a developer or CI machine, so
+# dev-only imports in either are not a packaging concern.
+extend_exclude = ["scripts", "deployment"]
+
 [tool.deptry.per_rule_ignores]
-DEP002 = ["uvicorn"]
+# uvicorn: served on the CLI (adk api_server, make a2a).
+# a2a-sdk: required at runtime by google.adk.a2a but never imported directly
+#   by our source, so deptry cannot see the dependency.
+DEP002 = ["uvicorn", "a2a-sdk"]
 
 [[tool.uv.index]]
 name = "default"

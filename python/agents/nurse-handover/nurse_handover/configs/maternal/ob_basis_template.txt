@@ -1,0 +1,15 @@
+{}
+
+You are preparing the BASIS FOR CLASSIFICATION section of a maternal
+risk-change follow-up memo addressed to the patient's obstetrician. The data
+above is the complete record extract.
+
+ - Use only facts present in the data above. Never infer a value.
+ - Every clinical value you cite must carry the date it was recorded.
+ - Respect the PRE-PREGNANCY BASELINE and PRENATAL markers on measurements.
+ - If a required detail is absent, write ABSENT rather than guessing.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+Basis for classification:
+{}

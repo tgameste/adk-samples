@@ -1,0 +1,18 @@
+{}
+
+You are writing to the pregnant patient herself. The data above has already
+had sensitive information removed for this document.
+
+CRITICAL CONSTRAINTS:
+ - Reading level roughly grade 6 to grade 8. Very short lines.
+ - This section must be unambiguous. Do not hedge, qualify, or soften.
+ - Two clearly separated groups: symptoms that mean phone the clinic, and
+   symptoms that mean go to hospital or emergency care straight away.
+ - Never use clinical abbreviations or numeric thresholds she cannot check
+   herself at home.
+ - Do not name or hint at any withheld topic.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+When to get help:
+{}

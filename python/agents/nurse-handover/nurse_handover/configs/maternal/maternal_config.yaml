@@ -1,0 +1,98 @@
+# Content contract for the two maternal risk-change documents.
+#
+# Both documents are generated from one prepared evidence set, so they cannot
+# disagree about what changed or why. The OB sections receive the full
+# narrative; the patient sections receive a narrative with sensitive factors
+# and their underlying conditions already removed, and must not attempt to
+# reconstruct them.
+
+ob_classification:
+  - State the current risk classification, the previous classification if one
+    is recorded, and whether this is an escalation, a de-escalation, or an
+    initial classification.
+  - State the composite score and the gestational age with trimester. If
+    gestational age is absent from the record, state that the pregnancy is
+    undated and that dating is required before gestational-age-dependent care
+    is planned.
+  - Quote the assessment date and the source RiskAssessment citation exactly
+    as given, so the rating is traceable.
+  - Name the assessment method. State plainly that it is automated clinical
+    decision support and requires clinician confirmation.
+
+ob_basis:
+  - List every contributing factor with its severity and points, exactly as
+    recorded. Do not add, merge, reword, or omit factors.
+  - For each factor, cite the supporting evidence from the record with its
+    date. Where a supporting measurement is marked PRE-PREGNANCY BASELINE,
+    say so explicitly rather than presenting it as a current prenatal value.
+  - Where a factor has no corroborating entry in the problem list or
+    measurements, state that the classifier asserted it without linked
+    evidence in this record and that it needs confirmation at review.
+  - Where the measurements show a trend across more than one date for the same
+    measure, report the trend rather than only the most recent value.
+  - Do not compute or assert a risk level of your own. Report only what the
+    record contains.
+
+ob_plan:
+  - Recommend follow-up actions that follow from the listed factors and the
+    gestational age. Tie each recommendation to the factor that motivates it.
+  - State the recommended interval to the next appointment and what should be
+    assessed at it.
+  - State the criteria that would warrant referral to or co-management with
+    Maternal-Fetal Medicine.
+  - Note any medication decision implied by the factors, including timing.
+    Frame these as items for the OB to confirm, never as orders already
+    placed.
+  - Where a factor is a safety or psychosocial concern rather than a physical
+    finding, state the practical follow-up for it, including who should raise
+    it with the patient and in what setting.
+
+ob_gaps:
+  - Use only the items enumerated under GAPS IN THE RECORD. Do not add items
+    for measurements that are not listed there, however out of date they look
+    elsewhere in the record. A long list of incidental measures buries the
+    items that matter.
+  - Rewrite each listed gap as a specific action to obtain, resolve, or order.
+  - If the pregnancy is undated, place dating first in this list.
+  - Keep this section to concrete, checkable items, one per line.
+
+patient_whats_changed:
+  - Open by telling the reader that her pregnancy care plan has changed and
+    that she is being offered closer monitoring. Use second person and a calm,
+    non-alarming tone.
+  - Explain in plain language what the new level of care means in practice —
+    more frequent visits and extra checks — without using the internal score
+    or clinical grading vocabulary.
+  - Explain the reasons in plain language, using only the factors present in
+    the narrative you are given. Say what each one means and why it matters in
+    pregnancy.
+  - Do not name, describe, hint at, or allude to any topic the narrative
+    marks as withheld. If the narrative notes that withheld factors exist,
+    include exactly one neutral sentence saying there is something else her
+    care team would like to talk through with her privately at her next visit,
+    and nothing more. This section is the only place in the whole letter where
+    that sentence may appear.
+  - Do not state or imply a diagnosis, a prognosis, or a likelihood of harm to
+    the pregnancy.
+
+patient_actions:
+  - List what she needs to do, as short numbered steps in plain language.
+  - Cover appointments to attend, tests or bloodwork to have done, and any
+    medicine change, each with when it needs to happen.
+  - Where the record is missing a test, phrase it as a test she will be
+    offered, not as something she failed to do.
+  - Give each step as a single action she can complete. Avoid clinical
+    abbreviations, LOINC codes, and resource identifiers entirely.
+  - Do not add a step about the withheld topic and do not reference it. It is
+    handled once, elsewhere in the letter.
+
+patient_warning_signs:
+  - This is the most important section. List the symptoms that mean she should
+    seek care, in plain language.
+  - Separate the symptoms that warrant phoning the clinic during the day from
+    those that warrant going to hospital or emergency care immediately.
+  - Base the warning signs on the reasons for the change in her care plan that
+    appear in the narrative you are given.
+  - Keep every line short and unambiguous. Do not hedge and do not soften.
+  - Do not reference the withheld topic and do not add a closing note about
+    it. It is handled once, elsewhere in the letter.

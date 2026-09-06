@@ -1,0 +1,18 @@
+# Output of scripts/verify_maternal.py. These files are generated from a live
+# FHIR record and therefore contain patient data. Never commit them.
+.verify-output/
+
+# agents-cli eval traces and grade reports. May contain chart excerpts.
+artifacts/
+
+# Terraform state and per-environment variable files -- they contain
+# project ids, service URLs, and (in older layouts) inline secrets. The
+# tfvars.example file is intentionally committed as documentation.
+# .terraform.lock.hcl is deliberately NOT ignored -- committing it is
+# how Terraform pins provider versions across machines and CI.
+deployment/terraform/.terraform/
+deployment/terraform/*.tfstate
+deployment/terraform/*.tfstate.*
+deployment/terraform/*.tfstate.backup
+deployment/terraform/vars/*.tfvars
+!deployment/terraform/vars/*.tfvars.example

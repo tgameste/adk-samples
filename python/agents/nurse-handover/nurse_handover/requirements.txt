@@ -1,0 +1,5 @@
+# Used by `adk deploy cloud_run`, which copies this package to
+# /app/agents/nurse_handover and pip-installs this file.
+mcp>=1.9.0
+pyyaml>=6.0.2
+google-auth>=2.38.0

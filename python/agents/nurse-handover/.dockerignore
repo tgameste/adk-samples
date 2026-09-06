@@ -1,0 +1,58 @@
+# Keep the image small and reproducible. Everything we do NOT need at
+# runtime -- editor state, test fixtures loaded only in unit tests, local
+# session databases, cloud deployment metadata, and any credentials that
+# might accidentally sit in the working tree -- is excluded here.
+
+# Version control / editor
+.git/
+.gitignore
+.gitattributes
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# Environment files (never bake real secrets into a layer)
+.env
+.env.*
+!.env.example
+
+# Local ADK state
+nurse_handover/.adk/
+.adk/
+
+# Tests and dev tooling
+tests/
+scripts/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.basedpyright/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+
+# Deployment inputs -- terraform state, agent engine deploy helpers, etc.
+deployment/
+Makefile
+
+# Python build/venv artefacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+
+# Assets / docs not needed at runtime
+CHANGELOG.md
+Changelog.md
+assets/
+*.webp
+*.png
+
+# The Dockerfile itself
+Dockerfile
+.dockerignore

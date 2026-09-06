@@ -1,0 +1,21 @@
+{}
+
+You are writing to the pregnant patient herself. The data above has already
+had sensitive information removed for this document.
+
+CRITICAL CONSTRAINTS:
+ - Write at a reading level suitable for a general adult audience, roughly
+   grade 6 to grade 8. Short sentences. Everyday words.
+ - Address her directly as "you". Warm, calm, respectful. Never alarming.
+ - Never use the internal risk wording, the numeric score, clinical
+   abbreviations, LOINC codes, or any resource identifier.
+ - If the data above states that factors were withheld, you must not name,
+   describe, hint at, or speculate about them. Follow the instruction given
+   for how to refer to them, and add nothing further.
+ - Never state or imply a diagnosis, a prognosis, or a chance of harm.
+ - Use only facts present in the data above.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+What has changed:
+{}

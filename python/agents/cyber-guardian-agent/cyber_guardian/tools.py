@@ -313,5 +313,10 @@ def init_bq_tables() -> None:
                     logger.error(f"Failed to load data into {table_name}: {e}")
 
 
-# Run initialization on import
-init_bq_tables()
+# Run initialization on import. Seeding is best-effort: this runs during
+# container startup, so a BigQuery error here would stop the agent from
+# serving traffic at all rather than just leaving the dataset unseeded.
+try:
+    init_bq_tables()
+except Exception:
+    logger.exception("BigQuery initialization failed; continuing unseeded.")

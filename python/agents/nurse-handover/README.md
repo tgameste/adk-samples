@@ -81,6 +81,13 @@ You can interact with the agent using the ADK CLI or a web interface.
     make web
     ```
     This will start a local web server, and you can interact with the agent in your browser.
+*   **Run as an A2A server** (so other agents can discover and call this one over the [Agent2Agent](https://google.github.io/adk-docs/a2a/) protocol):
+    ```bash
+    make a2a
+    ```
+    `nurse_handover/a2a_app.py` wraps `root_agent` with ADK's `to_a2a()` utility. The Starlette ASGI app is served by uvicorn on `http://127.0.0.1:8000` by default, and publishes the auto-generated Agent Card at [`/.well-known/agent-card.json`](http://127.0.0.1:8000/.well-known/agent-card.json). No agent behaviour changes — same LLM, same tools, same pre-write "restate and confirm" contract — only the transport does.
+
+    `A2A_HOST`, `A2A_PORT`, and `A2A_PROTOCOL` control the URL baked into the card (see [`.env.example`](./.env.example)). Override `A2A_BIND_HOST` / `A2A_BIND_PORT` on the `make a2a` command line to change where uvicorn actually listens.
 
 ## Customization
 
@@ -171,13 +178,35 @@ For a truly dynamic system, patient lists, shifts, and medical records can be qu
 
 ## Evaluation
 
-To validate the agent's performance, you can run the included integration and unit tests.
+Unit tests lock the chart walk without FHIR. `agents-cli` grades the same
+walk on a live agent. See [`tests/STRATEGY.md`](./tests/STRATEGY.md) for
+the layer split and the six-case dataset.
 
 ```bash
 make test
 ```
 
-This test suite performs end-to-end testing to ensure the agent correctly identifies shifts and patients, and verifies that the generated artifacts (`.txt` and `.md` files) are created successfully and adhere to the ISBAR format.
+That suite checks instruction contracts, maternal disclosure parsing, and
+that `tests/eval/datasets/basic-dataset.json` stays aligned with
+`cites_handover_control_plane`. It does **not** score live CarePlan
+correctness. The optional HealthBench emergency slice is
+`make eval-healthbench` (see Layer 3 in the strategy).
+
+To grade the agent with the Knowledge Catalog-style harness
+(`tool_use_quality`, `hallucination`, `cites_handover_control_plane`),
+run against the Cloud Run ADK service (FHIR MCP is configured there):
+
+```bash
+export GOOGLE_CLOUD_PROJECT=mktg-vdc-poc-r83n
+make eval
+```
+
+Service:
+`https://nurse-handover-689632009240.us-central1.run.app`. Runtime
+identity: `nurse-handover-agent@mktg-vdc-poc-r83n.iam.gserviceaccount.com`.
+FHIR: `https://langcare-mcp-fhir-689632009240.us-west2.run.app/mcp`.
+Redeploy with `make deploy-adk`. Local-only loop: `make api_server` then
+`make eval-local`. Artifacts land in `artifacts/` (gitignored).
 
 ## Deployment
 
@@ -187,3 +216,48 @@ For production use, you can deploy this agent using the [Agent Starter Pack](htt
 # Install the starter pack and create a new project from this sample
 uvx agent-starter-pack create my-nurse-handover -a adk@nurse-handover
 ```
+
+### A2A on Cloud Run
+
+Exposes the same `root_agent` over the [Agent2Agent (A2A)](https://google.github.io/adk-docs/a2a/) protocol as a Cloud Run service, so other agents can discover it and drive it as a peer. Everything lives under [`deployment/terraform/`](./deployment/terraform/) and the sibling [`Dockerfile`](./Dockerfile).
+
+The Artifact Registry repo the image pushes into is created by the same terraform module, so a first-time deploy is a four-step bootstrap; subsequent rollouts are two steps (rebuild + re-apply). Full details in the [terraform README](./deployment/terraform/README.md); short version:
+
+```bash
+PROJECT_ID=<your project>
+REGION=us-central1
+IMAGE_URL="${REGION}-docker.pkg.dev/${PROJECT_ID}/nurse-handover/nurse-handover-a2a:$(date +%Y%m%d-%H%M%S)"
+
+# 1. Fill in vars/env.tfvars (image = "${IMAGE_URL}" is fine even before the push)
+cp deployment/terraform/vars/env.tfvars.example \
+   deployment/terraform/vars/env.tfvars
+$EDITOR deployment/terraform/vars/env.tfvars
+
+# 2. Bootstrap: create JUST the APIs and Artifact Registry repo so the next step
+#    has a repo to push into.
+(cd deployment/terraform && terraform init && terraform apply \
+   -var-file=vars/env.tfvars \
+   -target=google_project_service.required \
+   -target=google_artifact_registry_repository.images)
+
+# 3. Build & push the container image (needs the AR repo from step 2).
+gcloud builds submit --project="${PROJECT_ID}" --region="${REGION}" \
+  --tag="${IMAGE_URL}" .
+
+# 4. Full apply: runtime SA, IAM, and the Cloud Run service pointing at the image.
+(cd deployment/terraform && terraform apply -var-file=vars/env.tfvars)
+```
+
+Confirm the deploy landed:
+
+```bash
+curl -H "Authorization: Bearer $(gcloud auth print-identity-token)" \
+  "$(cd deployment/terraform && terraform output -raw agent_card_url)" | jq .
+```
+
+Points worth being deliberate about before pointing this at real charts:
+
+- **No anonymous access.** `invoker_principals` is empty by default and the module refuses `allUsers`. The A2A endpoint drives the same FHIR-writing agent, so unauthenticated invocation would hand the write surface to the internet.
+- **Cold start does one `list_tools` roundtrip.** The auto-generated Agent Card includes the FHIR tools, so the first startup after a revision reaches out to the langcare MCP once. The Cloud Run startup probe is dimensioned for it (~2 min max).
+- **Attribution.** Writes are attributed to the runtime SA (`nurse-handover-a2a-run@…`), not the calling agent.
+- **A2A is experimental in ADK.** `to_a2a()` emits `[EXPERIMENTAL]` warnings and the wrapper API can move between ADK releases.

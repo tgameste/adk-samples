@@ -97,19 +97,16 @@ grant_permissions:
 	else \
 		LOCATION_VAL="us-east1"; \
 	fi; \
-	echo "Injecting BQ_ANALYTICS_DATASET_ID=$$DATASET_VAL and GOOGLE_CLOUD_LOCATION=$$LOCATION_VAL via --set-env-vars..."; \
-	(uv export --no-hashes --no-header --no-dev --no-emit-project --no-annotate > agent_observability_bq/app_utils/.requirements.txt 2>/dev/null || \
-	uv export --no-hashes --no-header --no-dev --no-emit-project > agent_observability_bq/app_utils/.requirements.txt) && \
-	uv run -m agent_observability_bq.app_utils.deploy \
-		--source-packages=./agent_observability_bq \
-		--entrypoint-module=agent_observability_bq.agent_engine_app \
-		--entrypoint-object=agent_engine \
-		--requirements-file=agent_observability_bq/app_utils/.requirements.txt \
-		--set-env-vars="BQ_ANALYTICS_DATASET_ID=$$DATASET_VAL,GOOGLE_CLOUD_LOCATION=$$LOCATION_VAL" \
-		$(if $(AGENT_IDENTITY),--agent-identity) \
-		$(if $(filter command line,$(origin SECRETS)),--set-secrets="$(SECRETS)"); \
-	if [ -f "agent_observability_bq/shared_libraries/grant_permissions.sh" ]; then \
-		bash agent_observability_bq/shared_libraries/grant_permissions.sh; \
+	echo "Injecting environment variables via .env file for deployment..."; \
+	uv run agents-cli deploy \
+		--project=$$PROJECT_VAL \
+		--region=$$LOCATION_VAL \
+		--display-name="BQ Observability Agent" \
+		--service-account="bq-observability-agent@mktg-vdc-poc-r83n.iam.gserviceaccount.com" \
+		--update-env-vars="BQ_ANALYTICS_DATASET_ID=agent_adk_observe,GOOGLE_CLOUD_LOCATION=$$LOCATION_VAL" \
+		--no-confirm-project; \
+	if [ -f "app/shared_libraries/grant_permissions.sh" ]; then \
+		bash app/shared_libraries/grant_permissions.sh; \
 	else \
-		echo "Warning: agent_observability_bq/shared_libraries/grant_permissions.sh not found."; \
+		echo "Warning: app/shared_libraries/grant_permissions.sh not found."; \
 	fi

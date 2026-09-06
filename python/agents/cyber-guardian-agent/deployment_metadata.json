@@ -1,0 +1,7 @@
+{
+  "remote_agent_runtime_id": "projects/689632009240/locations/us-east1/reasoningEngines/4075528964351721472",
+  "deployment_target": "agent_runtime",
+  "is_a2a": false,
+  "agent_directory": "cyber_guardian",
+  "deployment_timestamp": "2026-09-01T12:58:00.036926+00:00"
+}

@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "operations": {
+    "get_label": {
+      "execution_target": "urn:endpoint:projects-689632009240:projects:689632009240:locations:global:agentregistry:services:endpoint-fda-drug-lable-8c53-c9cd17f071be",
+      "source_dataset": "https://api.fda.gov/drug/label.json",
+      "status": "registered"
+    },
+    "get_pregnancy_label_evidence": {
+      "execution_target": "urn:endpoint:projects-689632009240:projects:689632009240:locations:global:agentregistry:services:endpoint-fda-drug-lable-8c53-c9cd17f071be",
+      "source_dataset": "https://api.fda.gov/drug/label.json",
+      "status": "registered"
+    },
+    "get_adverse_event_signals": {
+      "execution_target": null,
+      "source_dataset": "https://api.fda.gov/drug/event.json",
+      "status": "not_registered"
+    },
+    "get_product": {
+      "execution_target": null,
+      "source_dataset": "https://api.fda.gov/drug/ndc.json",
+      "status": "not_registered"
+    },
+    "get_recalls": {
+      "execution_target": null,
+      "source_dataset": "https://api.fda.gov/drug/enforcement.json",
+      "status": "not_registered"
+    },
+    "get_regulatory_status": {
+      "execution_target": null,
+      "source_dataset": "https://api.fda.gov/drug/drugsfda.json",
+      "status": "not_registered"
+    }
+  }
+}

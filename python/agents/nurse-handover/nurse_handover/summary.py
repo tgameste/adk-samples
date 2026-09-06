@@ -1,9 +1,16 @@
-"""Patient shift summarization."""
+"""Clinical document generation from a windowed patient record.
+
+The pipeline is document-agnostic: a `DocumentSpec` names the sections, the
+content contract for each one, and the template that composes them. ISBAR
+shift endorsement is one spec; the maternal risk-change documents are others.
+"""
 
 import concurrent.futures
 import pathlib
 import re
+from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Any
 
 import yaml
 from google import genai
@@ -21,6 +28,8 @@ MEDICAL_ORDERS_TEXT = "MEDICATION ORDERS"
 MED_ORDER_PATTERN = r"(.+)-(.+)-(.*)-(\d+) Day\(s\)-([^-]*)-(\d{2}/\d{2}/\d{4})"
 
 CONFIG_DIR = pathlib.Path(__file__).parent / "configs"
+MATERNAL_DIR = CONFIG_DIR / "maternal"
+
 ISBAR_YAML = CONFIG_DIR / "isbar_config.yaml"
 SITUATION_TEMPLATE = CONFIG_DIR / "situation_template.txt"
 ASSESSMENT_TEMPLATE = CONFIG_DIR / "assessment_template.txt"
@@ -28,78 +37,219 @@ ID_AND_BACKGROUND_TEMPLATE = CONFIG_DIR / "id_and_background_template.txt"
 RECO_AND_TRANSFER_TEMPLATE = CONFIG_DIR / "reco_and_transfer_template.txt"
 ISBAR_TEMPLATE = CONFIG_DIR / "isbar_template.txt"
 
+MATERNAL_YAML = MATERNAL_DIR / "maternal_config.yaml"
 
-GENERATION_CONFIG = types.GenerateContentConfig(
-    temperature=0,
-    top_p=0.95,
-    candidate_count=1,
-    system_instruction="""You are an expert in medical journaling and have in depth experience in creating medical documentation of patients admitted at your hospital. You will be given medical notes entered by doctors and nurses in the hospital management software. You always create accurate documentation based on the facts and information provided to you and never miss capturing any critical information""",
-    safety_settings=[
-        types.SafetySetting(
-            category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
-            threshold=types.HarmBlockThreshold.BLOCK_NONE,
+# Each document declares its own system instruction. The audiences differ too
+# much to share one: a shift endorsement is written for the next nurse on an
+# inpatient ward, while the patient letter is addressed to the patient herself
+# and must avoid the clinical register entirely.
+
+ISBAR_SYSTEM_INSTRUCTION = """You are an expert in medical journaling and have in depth experience in creating medical documentation of patients admitted at your hospital. You will be given medical notes entered by doctors and nurses in the hospital management software. You always create accurate documentation based on the facts and information provided to you and never miss capturing any critical information"""
+
+OB_SYSTEM_INSTRUCTION = """You are an experienced obstetric clinician writing follow-up documentation for another clinician who will take over the patient's care. You are concise and factual. You report every finding alongside the date it was recorded, you distinguish what the record demonstrates from what has been inferred from it, and you say plainly when data is missing rather than filling the gap. You never assert a finding that the supplied record does not contain."""
+
+PATIENT_SYSTEM_INSTRUCTION = """You are a midwife writing directly to a pregnant patient in her own language. You explain what is happening and what she needs to do in short, everyday sentences she can act on without help from anyone else. Your tone is warm, calm and respectful, never alarming. You never use clinical jargon, risk scores, abbreviations or record identifiers. You never state or imply a diagnosis, a prognosis, or how likely harm is. You never introduce a fact that the supplied information does not contain."""
+
+
+@dataclass(frozen=True)
+class SectionSpec:
+    """One independently generated section of a document.
+
+    Attributes:
+        name: Key the rendered section is exposed under to the composition
+            template.
+        template: Prompt template for the section.
+        config_keys: Keys read from the document's YAML content contract, in
+            the order the template interpolates them.
+        inputs: Context fields the template interpolates before the config
+            keys, in template order.
+    """
+
+    name: str
+    template: pathlib.Path
+    config_keys: tuple[str, ...] = ()
+    inputs: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class DocumentSpec:
+    """A document: its sections, content contract, and composition template.
+
+    Attributes:
+        name: Identifier used in error messages.
+        config: YAML content contract for the document's sections.
+        composition_template: Prompt that assembles the rendered sections.
+        sections: Sections generated independently, in document order.
+        system_instruction: Voice and audience for every call this document
+            makes, covering both the section and composition passes.
+    """
+
+    name: str
+    config: pathlib.Path
+    composition_template: pathlib.Path
+    sections: tuple[SectionSpec, ...]
+    system_instruction: str
+
+
+ISBAR_SPEC = DocumentSpec(
+    name="isbar_shift_endorsement",
+    config=ISBAR_YAML,
+    composition_template=ISBAR_TEMPLATE,
+    system_instruction=ISBAR_SYSTEM_INSTRUCTION,
+    sections=(
+        SectionSpec(
+            name="id_and_background_text",
+            template=ID_AND_BACKGROUND_TEMPLATE,
+            config_keys=("identification", "background"),
+            inputs=("background_document",),
         ),
-        types.SafetySetting(
-            category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
-            threshold=types.HarmBlockThreshold.BLOCK_NONE,
+        SectionSpec(
+            name="situation_text",
+            template=SITUATION_TEMPLATE,
+            config_keys=("situation",),
+            inputs=("time_bound_document", "med_orders"),
         ),
-        types.SafetySetting(
-            category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
-            threshold=types.HarmBlockThreshold.BLOCK_NONE,
+        SectionSpec(
+            name="assessment_text",
+            template=ASSESSMENT_TEMPLATE,
+            config_keys=("assessment",),
+            inputs=("time_bound_document",),
         ),
-        types.SafetySetting(
-            category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
-            threshold=types.HarmBlockThreshold.BLOCK_NONE,
+        SectionSpec(
+            name="reco_and_transfer_text",
+            template=RECO_AND_TRANSFER_TEMPLATE,
+            config_keys=("recommendation", "patient_transfer"),
+            inputs=("time_bound_document",),
         ),
-    ],
+    ),
 )
 
 
+def _maternal_section(
+    name: str, filename: str, *config_keys: str
+) -> SectionSpec:
+    """Maternal sections all read the same prepared narrative."""
+
+    return SectionSpec(
+        name=name,
+        template=MATERNAL_DIR / filename,
+        config_keys=config_keys,
+        inputs=("time_bound_document",),
+    )
+
+
+OB_HANDOFF_SPEC = DocumentSpec(
+    name="maternal_ob_followup",
+    config=MATERNAL_YAML,
+    composition_template=MATERNAL_DIR / "ob_document_template.txt",
+    system_instruction=OB_SYSTEM_INSTRUCTION,
+    sections=(
+        _maternal_section(
+            "classification_text",
+            "ob_classification_template.txt",
+            "ob_classification",
+        ),
+        _maternal_section("basis_text", "ob_basis_template.txt", "ob_basis"),
+        _maternal_section("plan_text", "ob_plan_template.txt", "ob_plan"),
+        _maternal_section("gaps_text", "ob_gaps_template.txt", "ob_gaps"),
+    ),
+)
+
+PATIENT_LETTER_SPEC = DocumentSpec(
+    name="maternal_patient_instructions",
+    config=MATERNAL_YAML,
+    composition_template=MATERNAL_DIR / "patient_document_template.txt",
+    system_instruction=PATIENT_SYSTEM_INSTRUCTION,
+    sections=(
+        _maternal_section(
+            "whats_changed_text",
+            "patient_whats_changed_template.txt",
+            "patient_whats_changed",
+        ),
+        _maternal_section(
+            "actions_text",
+            "patient_actions_template.txt",
+            "patient_actions",
+        ),
+        _maternal_section(
+            "warning_signs_text",
+            "patient_warning_signs_template.txt",
+            "patient_warning_signs",
+        ),
+    ),
+)
+
+
+# Clinical records legitimately describe violence, self-harm and sexual
+# history. Blocking on those categories would silently drop the very findings
+# a handover exists to communicate.
+SAFETY_SETTINGS = [
+    types.SafetySetting(
+        category=types.HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+        threshold=types.HarmBlockThreshold.BLOCK_NONE,
+    ),
+    types.SafetySetting(
+        category=types.HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+        threshold=types.HarmBlockThreshold.BLOCK_NONE,
+    ),
+    types.SafetySetting(
+        category=types.HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+        threshold=types.HarmBlockThreshold.BLOCK_NONE,
+    ),
+    types.SafetySetting(
+        category=types.HarmCategory.HARM_CATEGORY_HARASSMENT,
+        threshold=types.HarmBlockThreshold.BLOCK_NONE,
+    ),
+]
+
+
+def generation_config(
+    system_instruction: str,
+) -> types.GenerateContentConfig:
+    """Build the generation config for one document's audience."""
+
+    return types.GenerateContentConfig(
+        temperature=0,
+        top_p=0.95,
+        candidate_count=1,
+        system_instruction=system_instruction,
+        safety_settings=SAFETY_SETTINGS,
+    )
+
+
 class Summarizer:
-    """Extracts and creates Summary"""
+    """Generates a multi-section clinical document from a patient record."""
 
     def __init__(
         self,
         section_model: str,
         summary_model: str,
         client: genai.Client | None = None,
+        spec: DocumentSpec = ISBAR_SPEC,
     ):
         self.client = client or genai.Client()
         self.section_model = section_model
         self.summary_model = summary_model
-        self.generation_config = GENERATION_CONFIG
+        self.generation_config = generation_config(spec.system_instruction)
+        self.spec = spec
 
-        self.situation_prompt = SITUATION_TEMPLATE.read_text()
-        self.assessment_prompt = ASSESSMENT_TEMPLATE.read_text()
-        self.id_and_background_prompt = ID_AND_BACKGROUND_TEMPLATE.read_text()
-        self.reco_and_transfer_prompt = RECO_AND_TRANSFER_TEMPLATE.read_text()
-        self.isbar_prompt = ISBAR_TEMPLATE.read_text()
+        with open(spec.config) as file:
+            contract = yaml.safe_load(file) or {}
 
-        with open(ISBAR_YAML) as file:
-            yaml_file = yaml.safe_load(file)
-            identification_list = yaml.dump(
-                yaml_file["identification"], indent=2
+        # Each section prompt is prepared in two stages. The content contract
+        # is baked in here, while the placeholders for the clinical text are
+        # preserved as literal `{}` and filled per call.
+        self.section_prompts = {
+            section.name: section.template.read_text().format(
+                *(["{}"] * len(section.inputs)),
+                *(
+                    yaml.dump(contract[key], indent=2)
+                    for key in section.config_keys
+                ),
             )
-            situation_list = yaml.dump(yaml_file["situation"], indent=2)
-            background_list = yaml.dump(yaml_file["background"], indent=2)
-            assessment_list = yaml.dump(yaml_file["assessment"], indent=2)
-            recommendation_list = yaml.dump(
-                yaml_file["recommendation"], indent=2
-            )
-            transfer_list = yaml.dump(yaml_file["patient_transfer"], indent=2)
-
-        self.situation_prompt = self.situation_prompt.format(
-            "{}", "{}", situation_list
-        )
-        self.assessment_prompt = self.assessment_prompt.format(
-            "{}", assessment_list
-        )
-        self.id_and_background_prompt = self.id_and_background_prompt.format(
-            "{}", identification_list, background_list
-        )
-        self.reco_and_transfer_prompt = self.reco_and_transfer_prompt.format(
-            "{}", recommendation_list, transfer_list
-        )
+            for section in spec.sections
+        }
+        self.composition_prompt = spec.composition_template.read_text()
 
     def _find_nearest_timestamp(
         self,
@@ -224,7 +374,7 @@ class Summarizer:
         start_time: datetime,
         end_time: datetime,
     ) -> types.GenerateContentResponse:
-        """Extracts invoice information from a PDF file.
+        """Summarizes a shift from a flat medical notes file.
 
         Args:
             file_path: The path to the file containing the medical notes & questionnaire.
@@ -250,37 +400,115 @@ class Summarizer:
 
         time_bound_med_orders = self._filter_by_order_date(med_orders, end_date)
 
-        with concurrent.futures.ThreadPoolExecutor() as executor:
-            futures = executor.map(
-                lambda prompt: self.client.models.generate_content(
-                    model=self.section_model,
-                    contents=prompt,
-                    config=self.generation_config,
-                ),
-                [
-                    self.id_and_background_prompt.format(self.document),
-                    self.situation_prompt.format(
-                        time_bound_document, time_bound_med_orders
-                    ),
-                    self.assessment_prompt.format(time_bound_document),
-                    self.reco_and_transfer_prompt.format(time_bound_document),
-                ],
-            )
-            id_and_background, situation, assessment, reco_and_transfer = tuple(
-                futures
+        return self.summarize(
+            background_document=self.document,
+            time_bound_document=time_bound_document,
+            med_orders=time_bound_med_orders,
+            start_time=start_time,
+            end_time=end_time,
+        )
+
+    def summarize(
+        self,
+        background_document: str,
+        time_bound_document: str,
+        med_orders: list[dict[str, str]],
+        start_time: datetime,
+        end_time: datetime,
+    ) -> types.GenerateContentResponse:
+        """Runs the ISBAR pipeline over already time-bounded clinical text.
+
+        Callers that source data from a system with native time filtering
+        (such as FHIR) supply the window directly instead of relying on the
+        flat-file regex slicing in `generate`.
+
+        Args:
+            background_document: Full record used for identification and background.
+            time_bound_document: Clinical notes limited to the shift window.
+            med_orders: Medication orders active during the shift.
+            start_time: The start time of the shift.
+            end_time: The end time of the shift.
+
+        Returns:
+            genai.types.GenerateContentResponse: A response object containing the shift summary.
+        """
+
+        med_order_text = (
+            med_orders
+            if med_orders
+            else "No medication orders are recorded for this period."
+        )
+
+        return self.render(
+            inputs={
+                "background_document": background_document,
+                "time_bound_document": time_bound_document,
+                "med_orders": med_order_text,
+            },
+            composition_fields={
+                "start_time": start_time,
+                "end_time": end_time,
+            },
+        )
+
+    def render(
+        self,
+        inputs: dict[str, Any],
+        composition_fields: dict[str, Any] | None = None,
+    ) -> types.GenerateContentResponse:
+        """Generate every section in parallel, then compose the document.
+
+        Args:
+            inputs: Clinical text keyed by the input names the spec's sections
+                declare.
+            composition_fields: Extra named values the composition template
+                interpolates alongside the rendered sections.
+
+        Returns:
+            genai.types.GenerateContentResponse: The composed document.
+        """
+
+        missing = {
+            name
+            for section in self.spec.sections
+            for name in section.inputs
+            if name not in inputs
+        }
+        if missing:
+            raise KeyError(
+                f"{self.spec.name} requires inputs {sorted(missing)}"
             )
 
-        final_summary = self.client.models.generate_content(
+        prompts = [
+            self.section_prompts[section.name].format(
+                *(inputs[name] for name in section.inputs)
+            )
+            for section in self.spec.sections
+        ]
+
+        with concurrent.futures.ThreadPoolExecutor() as executor:
+            responses = tuple(
+                executor.map(
+                    lambda prompt: self.client.models.generate_content(
+                        model=self.section_model,
+                        contents=prompt,
+                        config=self.generation_config,
+                    ),
+                    prompts,
+                )
+            )
+
+        sections = {
+            section.name: response.text or ""
+            for section, response in zip(
+                self.spec.sections, responses, strict=True
+            )
+        }
+
+        return self.client.models.generate_content(
             model=self.summary_model,
-            contents=self.isbar_prompt.format(
-                situation_text=situation.text,
-                assessment_text=assessment.text,
-                id_and_background_text=id_and_background.text,
-                reco_and_transfer_text=reco_and_transfer.text,
-                start_time=start_time,
-                end_time=end_time,
+            contents=self.composition_prompt.format(
+                **sections, **(composition_fields or {})
             ),
             config=self.generation_config,
         )
-
-        return final_summary

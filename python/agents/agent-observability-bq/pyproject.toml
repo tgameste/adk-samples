@@ -11,10 +11,20 @@ requires-python = ">=3.10,<3.13"
 
 dependencies = [
     "google-cloud-aiplatform[adk,agent_engine]>=1.93.0",
+    "google-adk[bigquery-analytics]>=2.0.0",
     "google-cloud-bigquery>=3.20.0",
     "pydantic>=2.7.0",
     "google-auth>=2.30.0",
-    "python-dotenv>=1.0.0"
+    "python-dotenv>=1.0.0",
+    "google-cloud-bigquery-storage>=2.37.0",
+    "google-adk>=2.0.0,<3.0.0",
+    "a2a-sdk[http-server]~=0.3.22",
+    "aiohttp>=3.13.4",
+    "google-cloud-dataplex>=2.20.0",
+    "google-api-python-client>=2.199.0",
+    "google-cloud-logging>=3.16.3",
+    "google-cloud-secret-manager>=2.30.0",
+    "google-cloud-trace>=1.20.0",
 ]
 
 [dependency-groups]
@@ -27,7 +37,7 @@ dev = [
 extend = "../../../pyproject.toml"
 
 [tool.ruff.lint.isort]
-known-first-party = ["agent_observability_bq"]
+known-first-party = ["app"]
 
 [tool.agent-starter-pack]
 example_question = "What are the most popular programming languages on GitHub based on the bigquery-public-data dataset?"
@@ -39,3 +49,6 @@ bq_analytics = true
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]

@@ -1,0 +1,58 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "care_knowledge_discovery",
+      "agent_data": {
+        "agents": {
+          "careplan_orchestrator": {
+            "agent_id": "careplan_orchestrator"
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "discover_care_knowledge",
+                        "args": {
+                          "request": "List available maternal care pathways and PlanDefinition artifacts."
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "discover_care_knowledge"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Based on the discovery of the care knowledge artifacts currently registered in the FHIR store, the following maternal care pathways (PlanDefinition artifacts) are available:\n\n### Active Care Pathways\n\n*   **WHO ANC8 Antenatal Care Pathway**\n    *   **Name:** `WHOANC8`\n    *   **Canonical URL:** `https://langcare.example.org/fhir/PlanDefinition/who-anc8`\n    *   **Version:** `1.0.0`\n    *   **Status:** Active\n    *   **Description:** The primary computable guideline pathway currently available for clinical care coordination.\n\n### Draft / Test Pathways\n\n*   **LangCare PlanDefinition Capability Test**\n    *   **Name:** `LangCarePlanDefinitionTest`\n    *   **Canonical URL:** `https://langcare.example.org/fhir/PlanDefinition/test`\n    *   **Version:** `0.0.1`\n    *   **Status:** Draft\n    *   **Description:** A test scaffold for evaluating PlanDefinition execution capabilities.\n\n***\n\n*Note: All pathways, guidelines, and suggested care activities are candidates awaiting human clinical review and selection prior to patient-specific instantiation or execution.*"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,7 +2,7 @@ from google.adk.plugins.bigquery_agent_analytics_plugin import (
     BigQueryAgentAnalyticsPlugin,
 )
 
-from agent_observability_bq.agent import app
+from app.agent import app
 
 
 def test_app_initialization():

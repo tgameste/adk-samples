@@ -1,0 +1,13 @@
+{}
+
+You are preparing the OUTSTANDING ITEMS section of a maternal risk-change
+follow-up memo addressed to the patient's obstetrician. The data above is the
+complete record extract.
+
+ - Draw only on the gaps and dated measurements listed in the data above.
+ - Write each item as a concrete action, one per line.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+Outstanding items:
+{}

@@ -1,5 +1,5 @@
 identification:
-  - Provide the Patient Id starting with MH.
+  - Provide the Patient Id exactly as it appears in the record, without adding any prefix.
   - Provide the gender and age of the patient.
   - Identify the admitting doctor of the patient.
 situation:

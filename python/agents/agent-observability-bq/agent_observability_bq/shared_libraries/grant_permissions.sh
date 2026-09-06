@@ -51,9 +51,8 @@ if [ -z "$PROJECT_NUMBER" ]; then
   exit 1
 fi
 
-# Agents deployed to Agent Engine or Cloud Run use the Default Compute Service Account
-# if no explicit service account is provided via Terraform.
-SERVICE_ACCOUNT_COMPUTE="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+# Use the custom service account provided by the user
+SERVICE_ACCOUNT_COMPUTE="bq-observability-agent@mktg-vdc-poc-r83n.iam.gserviceaccount.com"
 SERVICE_ACCOUNT_RE="service-${PROJECT_NUMBER}@gcp-sa-aiplatform-re.iam.gserviceaccount.com"
 
 # Note: roles/bigquery.dataEditor is broad at project level, but standard for this sample setup.
@@ -61,11 +60,13 @@ echo "Granting BigQuery permissions to Default Compute Service Account ($SERVICE
 
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$SERVICE_ACCOUNT_COMPUTE" \
-  --role="roles/bigquery.dataEditor" > /dev/null
+  --role="roles/bigquery.dataEditor" \
+  --condition=None > /dev/null
 
 gcloud projects add-iam-policy-binding "$PROJECT_ID" \
   --member="serviceAccount:$SERVICE_ACCOUNT_COMPUTE" \
-  --role="roles/bigquery.jobUser" > /dev/null
+  --role="roles/bigquery.jobUser" \
+  --condition=None > /dev/null
 
 echo "Granting BigQuery permissions to Agent Engine Service Agent ($SERVICE_ACCOUNT_RE)..."
 
@@ -75,11 +76,13 @@ if ! gcloud iam service-accounts describe "$SERVICE_ACCOUNT_RE" --project="$PROJ
 else
     gcloud projects add-iam-policy-binding "$PROJECT_ID" \
       --member="serviceAccount:$SERVICE_ACCOUNT_RE" \
-      --role="roles/bigquery.dataEditor" > /dev/null
+      --role="roles/bigquery.dataEditor" \
+      --condition=None > /dev/null
 
     gcloud projects add-iam-policy-binding "$PROJECT_ID" \
       --member="serviceAccount:$SERVICE_ACCOUNT_RE" \
-      --role="roles/bigquery.jobUser" > /dev/null
+      --role="roles/bigquery.jobUser" \
+      --condition=None > /dev/null
 fi
 
 echo "✅ BigQuery permissions granted successfully for both service accounts."

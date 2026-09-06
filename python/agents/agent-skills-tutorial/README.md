@@ -1,75 +1,94 @@
-# Building ADK Agents with Skills — From Inline to Meta
+# agent-skills-tutorial
 
-Build an ADK agent that uses four different skill patterns: inline skills defined in Python, file-based skills loaded from directories, external skills pulled from community repos, and a meta skill that generates new skills on demand. Each pattern demonstrates a different tradeoff between simplicity and reusability.
-
-<p align="center">
-  <img src="assets/cover.webp" alt="Agent Demo" width="600">
-</p>
-
-## What You'll Learn
-
-- How ADK Skills solve context window bloat through progressive disclosure (L1/L2/L3)
-- Four skill patterns: inline, file-based, external, and meta (skill-creator)
-- How to wire multiple skills through a single `SkillToolset` with three auto-generated tools
-- When to use each pattern based on reusability vs simplicity tradeoffs
-
-## Prerequisites
-
-- Python 3.11+
-- [Google ADK](https://google.github.io/adk-docs/) (`pip install google-adk`)
-- A Google API key ([get one here](https://aistudio.google.com/apikey))
-
-## Quick Start
-
-```bash
-# Clone the repo
-git clone https://github.com/GoogleCloudPlatform/adk-samples.git
-cd adk-samples/python/agents/agent-skills-tutorial
-
-# Set up environment
-python3 -m venv .venv && source .venv/bin/activate
-pip install -e .
-
-# Configure API key
-cp .env.example app/.env
-# Edit app/.env with your GOOGLE_API_KEY
-
-# Run with ADK Web UI
-adk web
-
-```
-
-## Try It
-
-Test these queries to see the agent in action:
-
-| # | Query | What It Demonstrates |
-|---|-------|---------------------|
-| 1 | "I have a blog post titled 'Getting Started with Kubernetes'. Can you review it for SEO?" | Inline skill (seo-checklist) loaded on demand |
-| 2 | "Help me write a short introduction for a blog about Python async programming. Make it SEO-friendly." | Multi-skill: blog-writer + seo-checklist loaded in parallel |
-| 3 | "Can you use your video-editing skill to create a thumbnail?" | Edge case: agent handles nonexistent skill gracefully |
-| 4 | "OK, then use your content research skill to help me research async Python" | External skill (content-research-writer) with resource loading |
-| 5 | "I need a new skill for reviewing Python code for security vulnerabilities. Can you create a SKILL.md?" | Meta skill: skill-creator generates a new skill on demand |
-
-## Architecture
-
-<p align="center">
-  <img src="assets/skilltoolset-flow.webp" alt="SkillToolset progressive disclosure flow showing L1 metadata, L2 instructions, and L3 resources" width="600">
-</p>
-
-The agent uses a single `SkillToolset` that auto-generates three tools: `list_skills` (L1 — returns names and descriptions), `load_skill` (L2 — loads full instructions), and `load_skill_resource` (L3 — fetches reference files). This progressive disclosure pattern means the agent sees only ~200 tokens of skill metadata per LLM call, loading full instructions only when needed.
+Simple ReAct agent
+Agent generated with `agents-cli` version `1.1.0`
 
 ## Project Structure
 
 ```
 agent-skills-tutorial/
-├── app/
-│   ├── __init__.py
-│   ├── agent.py          # Root agent with SkillToolset wiring 4 skill patterns
-│   └── skills/           # File-based skills (blog-writer, content-research-writer)
-├── assets/               # Screenshots, diagrams, and demo GIF
-├── .env.example          # Environment variable template
-├── pyproject.toml        # Project configuration and dependencies
-└── README.md
+├── app/         # Core agent code
+│   ├── agent.py               # Main agent logic
+│   ├── fast_api_app.py        # FastAPI Backend server
+│   └── app_utils/             # App utilities and helpers
+├── tests/                     # Unit, integration, and load tests
+├── GEMINI.md                  # AI-assisted development guide
+└── pyproject.toml             # Project dependencies
 ```
 
+> 💡 **Tip:** Use [Antigravity CLI](https://antigravity.google/) for AI-assisted development - project context is pre-configured in `GEMINI.md`.
+
+## Requirements
+
+Before you begin, ensure you have:
+- **uv**: Python package manager (used for all dependency management in this project) - [Install](https://docs.astral.sh/uv/getting-started/installation/) ([add packages](https://docs.astral.sh/uv/concepts/dependencies/) with `uv add <package>`)
+- **agents-cli**: Agents CLI - Install with `uv tool install google-agents-cli`
+- **Google Cloud SDK**: For GCP services - [Install](https://cloud.google.com/sdk/docs/install)
+
+
+## Quick Start
+
+Install `agents-cli` and its skills if not already installed:
+
+```bash
+uvx google-agents-cli setup
+```
+
+Install required packages:
+
+```bash
+agents-cli install
+```
+
+Test the agent with a local web server:
+
+```bash
+agents-cli playground
+```
+
+You can also use features from the [ADK](https://adk.dev/) CLI with `uv run adk`.
+
+## Commands
+
+| Command              | Description                                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------------- |
+| `agents-cli install` | Install dependencies using uv                                                         |
+| `agents-cli playground` | Launch local development environment                                                  |
+| `agents-cli lint`    | Run code quality checks                                                               |
+| `agents-cli eval`    | Evaluate agent behavior (generate, grade, analyze, and more — see `agents-cli eval --help`) |
+| `uv run pytest tests/unit tests/integration` | Run unit and integration tests                                                        |
+| `agents-cli deploy`  | Deploy agent to Agent Runtime                                                                |
+| `agents-cli publish gemini-enterprise` | Register deployed agent to Gemini Enterprise                    || [A2A Inspector](https://github.com/a2aproject/a2a-inspector) | Launch A2A Protocol Inspector                                                        |
+
+## 🛠️ Project Management
+
+| Command | What It Does |
+|---------|--------------|
+| `agents-cli scaffold enhance` | Add CI/CD pipelines and Terraform infrastructure |
+| `agents-cli infra cicd` | One-command setup of entire CI/CD pipeline + infrastructure |
+| `agents-cli scaffold upgrade` | Auto-upgrade to latest version while preserving customizations |
+
+---
+
+## Development
+
+Edit your agent logic in `app/agent.py` and test with `agents-cli playground` - it auto-reloads on save.
+
+## Deployment
+
+```bash
+gcloud config set project <your-project-id>
+agents-cli deploy
+```
+
+To add CI/CD and Terraform, run `agents-cli scaffold enhance`.
+To set up your production infrastructure, run `agents-cli infra cicd`.
+
+## Observability
+
+Built-in telemetry exports to Cloud Trace, BigQuery, and Cloud Logging.
+
+## A2A Inspector
+
+This agent supports the [A2A Protocol](https://a2a-protocol.org/). Use the [A2A Inspector](https://github.com/a2aproject/a2a-inspector) to test interoperability.
+See the [A2A Inspector docs](https://github.com/a2aproject/a2a-inspector) for details.

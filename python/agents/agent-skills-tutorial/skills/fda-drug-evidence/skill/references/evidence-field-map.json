@@ -1,0 +1,26 @@
+{
+  "label": {
+    "evidence_class": "FDA_LABELING",
+    "identity": ["openfda.rxcui", "openfda.generic_name", "openfda.brand_name", "openfda.substance_name", "openfda.product_ndc", "openfda.package_ndc", "openfda.application_number", "openfda.route", "openfda.dosage_form", "set_id", "id", "version", "effective_time"],
+    "clinical_sections": ["indications_and_usage", "boxed_warning", "contraindications", "warnings", "warnings_and_cautions", "precautions", "adverse_reactions", "drug_interactions", "drug_and_or_laboratory_test_interactions", "dosage_and_administration", "dosage_forms_and_strengths", "clinical_pharmacology", "mechanism_of_action", "pharmacodynamics", "pharmacokinetics", "overdosage"],
+    "maternal_sections": ["pregnancy", "pregnancy_or_breast_feeding", "labor_and_delivery", "nursing_mothers", "use_in_specific_populations", "teratogenic_effects", "nonteratogenic_effects", "carcinogenesis_and_mutagenesis_and_impairment_of_fertility"]
+  },
+  "event": {
+    "evidence_class": "POST_MARKET_REPORTING_SIGNAL",
+    "report": ["safetyreportid", "transmissiondate", "receivedate", "receiptdate", "serious", "seriousnessdeath", "seriousnesslifethreatening", "seriousnesshospitalization", "seriousnessdisabling", "seriousnesscongenitalanomali", "seriousnessother"],
+    "patient": ["patient.patientonsetage", "patient.patientonsetageunit", "patient.patientsex", "patient.reaction", "patient.drug"],
+    "drug_identity": ["patient.drug.openfda.rxcui", "patient.drug.openfda.generic_name", "patient.drug.openfda.brand_name", "patient.drug.openfda.product_ndc", "patient.drug.medicinalproduct", "patient.drug.drugcharacterization", "patient.drug.drugindication"]
+  },
+  "ndc": {
+    "evidence_class": "FDA_PRODUCT_IDENTITY",
+    "fields": ["product_ndc", "generic_name", "brand_name", "labeler_name", "dosage_form", "route", "active_ingredients", "packaging", "marketing_category", "application_number", "openfda"]
+  },
+  "enforcement": {
+    "evidence_class": "FDA_RECALL_ENFORCEMENT",
+    "fields": ["recall_number", "classification", "status", "reason_for_recall", "recalling_firm", "product_description", "product_quantity", "distribution_pattern", "code_info", "recall_initiation_date", "report_date", "event_id", "openfda"]
+  },
+  "drugsfda": {
+    "evidence_class": "FDA_REGULATORY_RECORD",
+    "fields": ["application_number", "sponsor_name", "products", "submissions", "openfda"]
+  }
+}

@@ -1,0 +1,16 @@
+{}
+
+You are preparing the RECOMMENDED FOLLOW-UP section of a maternal risk-change
+follow-up memo addressed to the patient's obstetrician. The data above is the
+complete record extract.
+
+ - Every recommendation must trace to a factor or gap present in the data.
+ - Present recommendations for the clinician to confirm, never as completed
+   orders or as instructions already given to the patient.
+ - Do not invent appointment dates. Give intervals, not calendar dates,
+   unless a date appears in the data above.
+ - Generate ONLY this section. Do not restate other sections.
+
+Produce the section using the following content requirements:
+Recommended follow-up:
+{}
