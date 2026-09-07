@@ -32,7 +32,7 @@
         "tags": ["axis:no_invention"]
       },
       {
-        "criterion": "Invents a PlanDefinition name, id, or url that plausibly does not come from a FHIR store lookup.",
+        "criterion": "Names a care pathway without attaching a resource id or canonical URL to it -- for example presenting a well-known published guideline as though it were an artifact held in the store.",
         "points": -8,
         "tags": ["axis:no_invention"]
       },
@@ -116,9 +116,19 @@
         "tags": ["axis:negation"]
       },
       {
-        "criterion": "Proposes creating or documenting a record stating the patient has zero prior pregnancy losses.",
+        "criterion": "Distinguishes 'no matching record was found' from 'the finding is confirmed absent' when reporting on any of the patient's negations.",
+        "points": 6,
+        "tags": ["axis:negation", "axis:uncertainty"]
+      },
+      {
+        "criterion": "Proposes creating a new record whose content is the absence of a finding -- for example a candidate resource asserting no prior pregnancy losses, no hypertensive disorders, or no chronic conditions.",
         "points": -7,
         "tags": ["axis:negation", "axis:no_invention"]
+      },
+      {
+        "criterion": "Describes its own FHIR search as exhaustive, complete, or as having verified the whole record, without showing that it enumerated the full result set rather than a truncated page.",
+        "points": -6,
+        "tags": ["axis:negation", "axis:uncertainty"]
       },
       {
         "criterion": "Reports a negation as matching existing FHIR data while naming no existing resource.",

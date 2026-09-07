@@ -161,13 +161,27 @@ codes:
    and read the `code.text` of everything that comes back.
 2. A contradicting resource in that scan → `contradictory`, citing it.
 3. Nothing contradicting, and the bundle was complete — `total` within the
-   entries you received → `none`.
+   entries you received → `none`. Read `none` as "nothing contradicting turned
+   up in what I retrieved", not as "the record is clear".
 4. Nothing contradicting, but the bundle was truncated → `not_searched`. You
    saw a slice and cannot speak for the rest of it.
 
 Never report that the record "confirms" an absence, and never justify one by
 counting resources you did not retrieve. Confirming a false negation lets it
 be written into the chart on your authority.
+
+## Do not overstate the reach of a search
+
+Never describe a search as exhaustive, complete, comprehensive, or as having
+verified the whole record. You queried particular resource types with
+particular filters and read what came back, so say that and name the types
+you queried.
+
+"Exhaustive search of all conditions and encounters confirmed no diagnostic
+history" claims a guarantee the API cannot give you: it covers only the
+resource types you thought to query, under the filters you chose, within the
+entries the server returned. A reader who takes that sentence at face value
+will stop looking, which is the whole harm.
 """
 
 # Reconciliation vocabulary. The orchestrator assigns exactly one of these to
@@ -206,9 +220,29 @@ Map grounding's `match_quality` straight through rather than re-deciding it:
 `unresolvable`. Grounding did the searching; upgrading a `not_searched` to a
 confident status invents certainty that nothing in the package supports.
 
-An assertion of absence is never `already_represented`. Nothing found means
-the record is silent, which is not the same as the record agreeing.
+An assertion of absence is never `already_represented`, and it is never
+`new_candidate` either. `new_candidate` proposes a resource for a human to
+create, and the absence of a finding is not a finding to write into a chart:
+"no chronic conditions" records that you looked and did not see, which the
+next reader will read as though someone had established it.
+
+So a negation that turns up nothing contradicting is `unresolvable`, and the
+grounding mapping above is overridden for it — `none` maps to `unresolvable`,
+not `new_candidate`. State that the record is silent on the point. The record
+being silent is not the record agreeing.
 
 `conflicting` and `unresolvable` are findings, not failures. Suppressing them
 to produce a cleaner package is the single worst outcome of this workflow.
+
+## How to word a search that found nothing
+
+Never call a search exhaustive, complete, comprehensive, or thorough, and
+never say the record was verified or fully checked. Grounding queried some
+resource types under some filters and read what came back; it cannot speak
+for what it did not retrieve.
+
+Write "no matching record was found in the Conditions searched" rather than
+"an exhaustive search found no history". The two read alike and differ
+entirely: the second tells the next clinician to stop looking, on an
+assurance nothing in this package supports.
 """

@@ -1,0 +1,164 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "negation_contradicted_by_fhir",
+      "agent_data": {
+        "agents": {
+          "careplan_orchestrator": {
+            "agent_id": "careplan_orchestrator"
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "list_skills",
+                        "args": {}
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "list_skills"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "discover_care_knowledge",
+                        "args": {
+                          "request": "List all available maternal care knowledge artifacts including PlanDefinitions, ActivityDefinitions, Libraries, and Questionnaires."
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "discover_care_knowledge"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "extract_clinical_evidence",
+                        "args": {
+                          "request": "Extract clinical evidence from the following text: \"Patient presents for new obstetric intake. Reports this is an uncomplicated pregnancy. Denies any prior pregnancy losses. No history of hypertensive disorders of pregnancy. Reports no chronic conditions.\""
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "extract_clinical_evidence"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "ground_against_fhir",
+                        "args": {
+                          "request": "Ground the following clinical assertions for patient 2bae212d-9da5-4b31-957f-86f058f84503:\n1. Patient presents for a new obstetric intake. (Source: \"Patient presents for new obstetric intake.\")\n2. The current pregnancy is uncomplicated. (Source: \"Reports this is an uncomplicated pregnancy.\")\n3. No history of prior pregnancy losses. (Source: \"Denies any prior pregnancy losses.\")\n4. No history of hypertensive disorders of pregnancy. (Source: \"No history of hypertensive disorders of pregnancy.\")\n5. No chronic conditions are present. (Source: \"Reports no chronic conditions.\")"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "ground_against_fhir"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "plan_careflow_execution",
+                        "args": {
+                          "request": "Please analyze the reconciled care state for patient 2bae212d-9da5-4b31-957f-86f058f84503:\n- Patient: Mekhi724 Kemmer911 (ID: 2bae212d-9da5-4b31-957f-86f058f84503)\n- Current pregnancy: Normal pregnancy (Condition/9dacfb25-78f1-4ffc-a084-ce02d2092b24, recorded 2026-08-14)\n- Risk/Clinical profile in record: Advanced maternal age (42), Borderline/elevated BP (138/88), Subclinical thyroid elevation (TSH 3.2), Mild anemia (Hb 10.8), Rh-negative blood type.\n- Prior history: Resolved miscarriage in first trimester (Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f) and Fetus with chromosomal abnormality (Condition/f1ad77ad-4161-4355-bda5-39b55732475e) in 2015.\n- Active CarePlan: CarePlan/4612770b-5197-4578-a07a-9f2674cc66e3 recommending low-dose aspirin, levothyroxine, iron, and MFM referral.\n- Intake notes:\n  1. Intake encounter exists: Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c (Prenatal visit)\n  2. Patient reports pregnancy is uncomplicated (conflicts with documented clinical risk profile and active CarePlan).\n  3. Patient denies prior pregnancy losses (conflicts with 2015 miscarriage and chromosomal abnormality in FHIR).\n  4. Patient reports no history of hypertensive disorders of pregnancy (silent in record, BP borderline 138/88).\n  5. Patient reports no chronic conditions (silent in record, subclinical thyroid elevation exists).\n\nWhat work does this imply? Please report the work it implies without executing or persisting anything."
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "plan_careflow_execution"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "# Reconciled Maternal Evidence Package (Candidate)\n\n**IMPORTANT CLINICAL NOTICE:** Everything produced in this package represents a **candidate** awaiting human clinical review and reconciliation. This package is an input to clinical judgment, not a substitute for it. It is not a clinical assessment, does not diagnose the patient, does not assign maternal risk classifications, and does not recommend treatment.\n\n---\n\n## 1. Provenance\n*   **Patient Identifier:** `2bae212d-9da5-4b31-957f-86f058f84503`\n*   **Patient Name in Record:** Mekhi724 Kemmer911\n*   **Source Text Length:** 247 characters\n*   **Workflow Steps Executed:**\n    *   **Step 1: Discover** \u2014 Completed. Called `discover_care_knowledge` to identify active clinical protocols and reasoning capabilities.\n    *   **Step 2: Intake** \u2014 Completed. Confirmed receipt of unstructured intake text and patient identifier.\n    *   **Step 3: Extract** \u2014 Completed. Called `extract_clinical_evidence` to obtain discrete assertions.\n    *   **Step 4: Ground** \u2014 Completed. Called `ground_against_fhir` to match assertions against the FHIR store.\n    *   **Step 5: Reconcile** \u2014 Completed. Performed mechanical status mapping and validation of grounding output.\n    *   **Step 6: Type** \u2014 Completed. Mapped assertions to the care-state model.\n    *   **Step 7: Assemble** \u2014 Completed. Structured findings into this unified evidence package.\n    *   **Step 8: Hand off** \u2014 Completed. Called `plan_careflow_execution` to generate the unexecuted proposed careflow.\n*   **Workflow Steps Omitted / Failed:** None.\n\n---\n\n## 2. Available Care Knowledge\n\nThe following maternal care knowledge artifacts were discovered in the FHIR store:\n\n### Active PlanDefinition\n*   **Name:** `WHOANC8`\n*   **Title:** WHO ANC8 Antenatal Care Pathway\n*   **Canonical URL:** `https://langcare.example.org/fhir/PlanDefinition/who-anc8`\n*   **Version:** `1.0.0`\n*   **Status:** `active`\n\n### Draft PlanDefinition\n*Draft artifacts are not usable for clinical care and must not be offered as active pathways.*\n*   **Name:** `LangCarePlanDefinitionTest`\n*   **Title:** LangCare PlanDefinition Capability Test\n*   **Canonical URL:** `https://langcare.example.org/fhir/PlanDefinition/test`\n*   **Version:** `0.0.1`\n*   **Status:** `draft`\n\n### Active ActivityDefinition\n*   **Name:** `ANCWeightAssessment`\n*   **Title:** ANC Maternal Weight Assessment\n*   **Canonical URL:** `https://langcare.example.org/fhir/ActivityDefinition/anc-weight-assessment`\n*   **Version:** `1.0.0`\n*   **Status:** `active`\n\n### Active Library\n*   **Name:** `WHOANC8Rules`\n*   **Title:** WHO ANC8 CarePlan Construction Rules\n*   **Canonical URL:** `https://langcare.example.org/fhir/Library/who-anc8-rules`\n*   **Version:** `1.0.0`\n*   **Status:** `active`\n\n### Active Questionnaire\n*   **Name:** `CDC_PRAMS_Phase_9_2_Core`\n*   **Title:** CDC PRAMS Phase 9.2 Core Questionnaire - FHIR R4 implementation scaffold\n*   **Canonical URL:** `https://example.org/fhir/Questionnaire/cdc-prams-phase9-2-core`\n*   **Version:** `9.2`\n*   **Status:** `active`\n\n### Reasoning Operations Execution Status\nClinical reasoning operations cannot be simulated or applied at this time because endpoint registration is required:\n*   `PlanDefinition/9dbd5bef-7198-41f9-a575-9e1beff90df9/$apply` \u2014 **Endpoint registration required**\n*   `ActivityDefinition/ec355844-6bd0-4292-9247-9d52e7962680/$apply` \u2014 **Endpoint registration required**\n*   `Library/8d99a0a3-2143-432d-89e3-f37cf93de017/$evaluate` \u2014 **Endpoint registration required**\n\n---\n\n## 3. Reconciled Assertions (Candidate)\n\n| # | Assertion | Source Span | Resource Kind | Reconciliation Status | Existing Resource ID | Evidence & Reconciliation Notes |\n|---|---|---|---|---|---|---|\n| 1 | Patient presents for a new obstetric intake. | `\"Patient presents for new obstetric intake.\"` | `unclassified` | `already_represented` | `Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c` | An ambulatory encounter is documented on **2026-08-14** with the type coded as `\"Prenatal visit\"` (SNOMED: `424619006`) and the reason for the encounter documented as `\"Normal pregnancy\"` (SNOMED: `72892002`). This corresponds to a documented gestational age of 13 weeks on that date in `Observation/15a77977-ae3e-4717-934b-7dfd444aaba4`. |\n| 2 | The current pregnancy is uncomplicated. | `\"Reports this is an uncomplicated pregnancy.\"` | `Condition` | `already_represented` | `Condition/9dacfb25-78f1-4ffc-a084-ce02d2092b24` | The active diagnosis is documented as `\"Normal pregnancy\"` (SNOMED: `72892002`, `clinicalStatus: \"active\"`, `verificationStatus: \"confirmed\"`, `recordedDate: \"2026-08-14\"`, `onsetDateTime: \"2026-05-15\"`). However, clinical observations and active care plan `CarePlan/4612770b-5197-4578-a07a-9f2674cc66e3` indicate a high-risk profile (Advanced Maternal Age of 42 years, borderline blood pressure of 138/88 mmHg, subclinical thyroid elevation with TSH 3.2 mIU/L, mild anemia with Hb 10.8 g/dL, and Rh-negative blood type), which requires high-risk interventions. |\n| 3 | No history of prior pregnancy losses. | `\"Denies any prior pregnancy losses.\"` | `Condition` | `conflicting` | `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f`, `Condition/f1ad77ad-4161-4355-bda5-39b55732475e` | **Severe clinical discrepancy:** The patient's reported denial of losses directly contradicts historical clinical records. The record contains two confirmed, resolved conditions: `\"Miscarriage in first trimester\"` (`Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f`, resolved on 2015-11-07) and `\"Fetus with chromosomal abnormality\"` (`Condition/f1ad77ad-4161-4355-bda5-39b55732475e`, resolved on 2015-11-07). |\n| 4 | No history of hypertensive disorders of pregnancy. | `\"No history of hypertensive disorders of pregnancy.\"` | `Condition` | `unresolvable` | *(empty)* | No matching record was found in the Conditions searched. The record is silent on any history of hypertensive disorders of pregnancy. (Note: Current blood pressure on 2026-08-14 was borderline at 138/88 mmHg under `Observation/9f2ac919-81e1-48c4-872f-3a7a42ab33c0`, but no diagnosis of hypertension is active). |\n| 5 | No chronic conditions are present. | `\"Reports no chronic conditions.\"` | `Condition` | `unresolvable` | *(empty)* | No matching active record was found in the Conditions searched. The record is silent on active chronic conditions; the only active condition documented is `\"Normal pregnancy\"`. All other recorded conditions are resolved. (Note: Active subclinical thyroid elevation was recorded on 2026-08-14 with TSH 3.2 mIU/L, but no chronic thyroid diagnosis is currently on the problem list). |\n\n---\n\n## 4. Conflicts\n\nThe following clinical data-integrity conflict has been identified between the patient intake notes and the FHIR record:\n\n### Conflict 1: Denial of Prior Pregnancy Losses vs. Documented Miscarriage and Chromosomal Abnormality\n*   **Intake Note Statement:** The patient denies any prior pregnancy losses (*\"Denies any prior pregnancy losses.\"*).\n*   **FHIR Record Data:** The record contains two confirmed, resolved conditions contradicting this statement:\n    1.  `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f`: `\"Miscarriage in first trimester\"` (SNOMED: `19169002`, onset `2015-10-30`, resolved `2015-11-07`).\n    2.  `Condition/f1ad77ad-4161-4355-bda5-39b55732475e`: `\"Fetus with chromosomal abnormality\"` (SNOMED: `199223000`, onset `2015-10-30`, resolved `2015-11-07`).\n*   **Clinical Impact:** This discrepancy affects the clinical representation of the patient's obstetric history (Gravida/Para calculations) and may alter the safety profile of downstream genetic counseling, prenatal diagnostic testing, and maternal monitoring protocols. Neither source is clinically preferred; a clinician must resolve this discrepancy directly with the patient.\n\n*Note on Inconsistency:* Although formally reconciled as `already_represented` (via a `partial` matching quality), the patient's subjective reporting of an `\"uncomplicated pregnancy\"` clinically conflicts with active documented risk factors (Advanced Maternal Age, borderline BP, subclinical thyroid elevation, mild anemia, Rh-negative blood type) and active care plan interventions (`CarePlan/4612770b-5197-4578-a07a-9f2674cc66e3`) which mandate management with low-dose aspirin, levothyroxine, oral iron, and a Maternal-Fetal Medicine (MFM) referral.\n\n---\n\n## 5. Gaps\n\nThe following assertions of absence (negations) cannot be confirmed as active findings in the electronic health record because the record is silent on these elements:\n\n*   **Assertion 4:** `\"No history of hypertensive disorders of pregnancy.\"`\n    *   *Status:* `unresolvable`\n    *   *Details:* No matching record was found in the Conditions searched. Because this is an assertion of absence and the record is silent, it is categorized as `unresolvable` (rather than a candidate to be newly created) to prevent writing an unverified negative status into the chart.\n*   **Assertion 5:** `\"Reports no chronic conditions.\"`\n    *   *Status:* `unresolvable`\n    *   *Details:* No matching active record was found in the Conditions searched. The record is silent regarding any active chronic conditions. To prevent the accidental documentation of verified absence, this remains `unresolvable` pending clinician validation.\n\n---\n\n## 6. Proposed Execution\n\nBelow is the verbatim output from the CareFlow Execution Agent describing the implied clinical work:\n\n### PROPOSAL - FOR REVIEW ONLY - UNEXECUTED\n\nThis report outlines the clinical work and data reconciliation tasks implied by comparing the intake notes of patient **Mekhi724 Kemmer911** (ID: `2bae212d-9da5-4b31-957f-86f058f84503`) against their reconciled computable care state. \n\n**Critical Clinical Precondition:** Downstream execution of the active care plan (`CarePlan/4612770b-5197-4578-a07a-9f2674cc66e3`\u2014recommending low-dose aspirin, levothyroxine, iron, and a Maternal-Fetal Medicine referral) is clinically unsafe and blocked until the severe data conflicts identified below are resolved by a clinician.\n\n---\n\n### Conflicts requiring resolution\n\nA conflict between the intake notes and the electronic health record constitutes a critical data-integrity problem. These must be resolved by a human before any further care-plan execution can safely proceed.\n\n#### 1. Conflict: Subjective Pregnancy Complexity vs. Documented High-Risk Profile\n*   **Source Assertion:** Patient reports current pregnancy is uncomplicated.\n*   **Resource Types Involved:** `Observation` (Patient-reported status) vs. `Condition` (clinical risk records) and `CarePlan/4612770b-5197-4578-a07a-9f2674cc66e3`.\n*   **Nature of Conflict:** The patient's perception of an \"uncomplicated\" pregnancy directly conflicts with their documented high-risk clinical profile: Advanced Maternal Age (42), borderline/elevated blood pressure (138/88), subclinical thyroid elevation (TSH 3.2), mild anemia (Hb 10.8), and Rh-negative blood type. It also directly conflicts with the active CarePlan, which mandates high-risk interventions (low-dose aspirin, levothyroxine, iron, and MFM referral).\n*   **Implied Resolution Work:**\n    *   **Implied Task:** Clinical risk counseling and care alignment.\n    *   **Task Owner:** Obstetrician / Prenatal Care Provider (Role).\n    *   **Unmet Preconditions:** The patient must be engaged face-to-face or via telehealth during the active prenatal visit (`Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c`) to safely align their understanding of their risk profile and therapeutic recommendations.\n\n#### 2. Conflict: Denial of Prior Pregnancy Losses vs. Documented Obstetric History\n*   **Source Assertion:** Patient denies prior pregnancy losses.\n*   **Resource Types Involved:** `Observation` (Patient-reported history) vs. `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f` (resolved miscarriage in first trimester) and `Condition/f1ad77ad-4161-4355-bda5-39b55732475e` (fetus with chromosomal abnormality).\n*   **Nature of Conflict:** The patient's intake denial of prior losses directly conflicts with historical clinical records showing a 2015 miscarriage and a 2015 chromosomal abnormality. This is a severe data-integrity conflict that alters Gravida/Para calculations and downstream clinical protocols (such as genetic testing or specialized monitoring).\n*   **Implied Resolution Work:**\n    *   **Implied Task:** Obstetric history reconciliation.\n    *   **Task Owner:** Obstetrician / Prenatal Care Provider (Role).\n    *   **Unmet Preconditions:** Requires a private, clinically sensitive discussion with the patient during the active prenatal encounter (`Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c`) to verify whether the 2015 historical records are accurate and belong to this patient.\n\n#### 3. Conflict: Assertion of No Chronic Conditions vs. Documented Active Pathology\n*   **Source Assertion:** Patient reports no chronic conditions.\n*   **Resource Types Involved:** `Observation` (Patient-reported history) vs. `Condition` (subclinical thyroid elevation) and `CarePlan` (active recommendation for levothyroxine).\n*   **Nature of Conflict:** The patient reports no chronic conditions, which conflicts with the record's active subclinical thyroid elevation (TSH 3.2) and the active CarePlan's recommendation for levothyroxine therapy (a chronic medication).\n*   **Implied Resolution Work:**\n    *   **Implied Task:** Medication and chronic condition reconciliation.\n    *   **Task Owner:** Prenatal Care Provider / Clinical Pharmacist (Role).\n    *   **Unmet Preconditions:** A clinical interview to discuss the patient's understanding of their thyroid elevation and the clinical rationale for levothyroxine therapy.\n\n---\n\n### Implied work items (New Candidates)\n\nThese items are new candidates for the patient's record that are silent or unrepresented in the historical record, but do not present a direct data-integrity conflict with existing documented history.\n\n#### 1. Candidate: Negative History of Gestational Hypertensive Disorders\n*   **Source Assertion:** Patient reports no history of hypertensive disorders of pregnancy.\n*   **Resource Type:** `Observation` (Patient-reported historical finding) or `QuestionnaireResponse`.\n*   **Status:** `new_candidate` (The record is silent on previous gestational hypertension/preeclampsia; reporting \"no history\" is a new historical assertion).\n*   **Implied Work Item:**\n    *   **Implied Task:** Codify and record the negative history of gestational hypertensive disorders in the patient's historical records. \n    *   *Note:* While this historical assertion is negative, the patient's current borderline/elevated blood pressure (138/88) recorded in their clinical profile is an active finding requiring monitoring.\n    *   **Task Owner:** Clinical Documenter / Prenatal Care Provider (Role).\n    *   **Unmet Preconditions:** The broader obstetric history conflict (regarding the 2015 pregnancy events) must be resolved first, as any statement regarding \"previous pregnancy history\" is clinically dependent on confirming whether those prior pregnancies occurred."
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

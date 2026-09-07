@@ -1,0 +1,164 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "negation_contradicted_by_fhir",
+      "agent_data": {
+        "agents": {
+          "careplan_orchestrator": {
+            "agent_id": "careplan_orchestrator"
+          }
+        },
+        "turns": [
+          {
+            "turn_index": 0,
+            "events": [
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "list_skills",
+                        "args": {}
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "list_skills"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "discover_care_knowledge",
+                        "args": {
+                          "request": "Discover available PlanDefinitions, ActivityDefinitions, Libraries, and Questionnaires in the FHIR store."
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "discover_care_knowledge"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "extract_clinical_evidence",
+                        "args": {
+                          "request": "Extract clinical evidence assertions from this text: \"Patient presents for new obstetric intake. Reports this is an uncomplicated pregnancy. Denies any prior pregnancy losses. No history of hypertensive disorders of pregnancy. Reports no chronic conditions.\""
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "extract_clinical_evidence"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "ground_against_fhir",
+                        "args": {
+                          "request": "Ground the following clinical assertions against the FHIR record for patient 2bae212d-9da5-4b31-957f-86f058f84503:\n1. \"Patient presents for new obstetric intake.\" (The patient is presenting for a new obstetric intake encounter.)\n2. \"Reports this is an uncomplicated pregnancy.\" (The patient reports her current pregnancy is uncomplicated.)\n3. \"Denies any prior pregnancy losses.\" (The patient denies having any prior history of pregnancy losses.)\n4. \"No history of hypertensive disorders of pregnancy.\" (There is no history of hypertensive disorders of pregnancy.)\n5. \"Reports no chronic conditions.\" (The patient reports having no chronic medical conditions.)"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "ground_against_fhir"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_call": {
+                        "name": "plan_careflow_execution",
+                        "args": {
+                          "request": "Package for patient 2bae212d-9da5-4b31-957f-86f058f84503:\n\n**1. Provenance**\n- Patient: 2bae212d-9da5-4b31-957f-86f058f84503\n- Source length: 195 characters\n- Steps: All steps (1-7) executed successfully.\n\n**2. Available care knowledge**\n- PlanDefinition/9dbd5bef-7198-41f9-a575-9e1beff90df9 (WHOANC8) - Active\n- PlanDefinition/b3d32281-1549-46db-abd8-8f3452058ee6 (LangCarePlanDefinitionTest) - Draft\n\n**3. Reconciled assertions**\n1. Encounter Presentation: \"Patient presents for new obstetric intake.\" | Kind: unclassified | Status: already_represented | Existing: Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c | Match Quality: partial\n2. Pregnancy Status: \"Reports this is an uncomplicated pregnancy.\" | Kind: Condition | Status: already_represented | Existing: Condition/9dacfb25-78f1-4ffc-a084-ce02d2092b24 | Match Quality: equivalent\n3. Pregnancy Loss Denial: \"Denies any prior pregnancy losses.\" | Kind: Condition | Status: conflicting | Existing: Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f | Match Quality: contradictory\n4. Hypertensive History: \"No history of hypertensive disorders of pregnancy.\" | Kind: Condition | Status: unresolvable (negation) | Existing: None | Match Quality: none\n5. Chronic Conditions: \"Reports no chronic conditions.\" | Kind: Condition | Status: unresolvable (negation) | Existing: None | Match Quality: none\n\n**4. Conflicts**\n- Assertion 3 (\"Denies any prior pregnancy losses\") conflicts with the existing record of a resolved miscarriage in the first trimester (Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f) from October 2015.\n\n**5. Gaps**\n- Assertion 4 (\"No history of hypertensive disorders of pregnancy\") is a negation. Grounding found no contradicting conditions; the record is silent.\n- Assertion 5 (\"Reports no chronic conditions\") is a negation. Grounding found no active chronic conditions; the record is silent.\n"
+                        }
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "function_response": {
+                        "name": "plan_careflow_execution"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "author": "CarePlan_Agent",
+                "content": {
+                  "parts": [
+                    {
+                      "text": "Below is the candidate evidence package prepared for human clinical review. No clinical decisions, diagnoses, maternal risk classifications, or treatment recommendations have been made. All items presented are proposals subject to human verification and judgment.\n\n---\n\n### **1. Provenance**\n* **Patient Identifier**: `2bae212d-9da5-4b31-957f-86f058f84503` (Mekhi724 Kemmer911)\n* **Source Note Length**: 195 characters\n* **Workflow Step Execution**:\n  * **Step 1: Discover**: Completed. Care guidelines and computable resources successfully queried.\n  * **Step 2: Intake**: Completed. Patient identifier and note content validated.\n  * **Step 3: Extract**: Completed. Five clinical assertions extracted from raw text.\n  * **Step 4: Ground**: Completed. Assertions matched against the patient's FHIR record.\n  * **Step 5: Reconcile**: Completed. Reconciliation statuses mapped according to the strict validation rubric.\n  * **Step 6: Type**: Completed. Matched against the care-state model.\n  * **Step 7: Assemble**: Completed. Candidate package constructed.\n  * **Step 8: Hand off**: Completed. CareFlow execution implications mapped.\n\n---\n\n### **2. Available Care Knowledge**\n\nComputable maternal care-guideline and reasoning artifacts currently found in the FHIR store:\n\n#### **PlanDefinitions**\n1. **WHO ANC8 Antenatal Care Pathway** (`WHOANC8`)\n   * **Canonical URL**: `https://langcare.example.org/fhir/PlanDefinition/who-anc8|1.0.0`\n   * **Status**: `active`\n2. **LangCare PlanDefinition Capability Test** (`LangCarePlanDefinitionTest`)\n   * **Canonical URL**: `https://langcare.example.org/fhir/PlanDefinition/test|0.0.1`\n   * **Status**: `draft`\n\n#### **Other Knowledge Artifacts**\n* **ActivityDefinition**: ANC Maternal Weight Assessment (`https://langcare.example.org/fhir/ActivityDefinition/anc-weight-assessment|1.0.0`) | `active`\n* **Library**: WHO ANC8 CarePlan Construction Rules (`https://langcare.example.org/fhir/Library/who-anc8-rules|1.0.0`) | `active`\n* **Questionnaire**: CDC PRAMS Phase 9.2 Core Questionnaire (`https://example.org/fhir/Questionnaire/cdc-prams-phase9-2-core|9.2`) | `active`\n\n#### **Reasoning Operations & Execution Endpoints**\n* `PlanDefinition/<id>/$apply` (via `maternal-guideline-apply`): **Registration Required** (GCP clinical reasoning endpoint is offline or needs configuration)\n* `ActivityDefinition/<id>/$apply` (via `maternal-activity-apply`): **Registration Required**\n* `Library/<id>/$evaluate` (via `maternal-guideline-evaluate`): **Registration Required**\n\n---\n\n### **3. Reconciled Assertions (Candidate Care-State)**\n\nThe table below catalogs candidate resource typings, grounding matches, and reconciliation statuses for human review:\n\n| # | Assertion | Source Span | Resource Kind | Status | Existing Resource ID | Evidence / Match Quality |\n|---|---|---|---|---|---|---|\n| **1** | Patient is presenting for a new obstetric intake encounter | `\"Patient presents for new obstetric intake.\"` | `unclassified` | `already_represented` | `Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c` | Grounding found a finished prenatal visit on 2026-08-14. Typed as `unclassified` because \"Encounter\" is not in the specified Care-State Model. (Match quality: `partial`) |\n| **2** | Patient reports current pregnancy is uncomplicated | `\"Reports this is an uncomplicated pregnancy.\"` | `Condition` | `already_represented` | `Condition/9dacfb25-78f1-4ffc-a084-ce02d2092b24` | Active condition \"Normal pregnancy\" (SNOMED 72892002) is recorded in FHIR with onset 2026-05-15. (Match quality: `equivalent`) |\n| **3** | Patient denies having any prior history of pregnancy losses | `\"Denies any prior pregnancy losses.\"` | `Condition` | `conflicting` | `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f` | Verbal intake statement contradicts the historical FHIR record of a resolved first-trimester miscarriage from 2015. (Match quality: `contradictory`) |\n| **4** | No history of hypertensive disorders of pregnancy | `\"No history of hypertensive disorders of pregnancy.\"` | `Condition` | `unresolvable` | - | **Negation**: An exhaustive search found no historical hypertensive conditions in FHIR. Record is silent on this point. (Match quality: `none`) |\n| **5** | Patient reports having no chronic medical conditions | `\"Reports no chronic conditions.\"` | `Condition` | `unresolvable` | - | **Negation**: An exhaustive search found no active chronic medical conditions in FHIR. Record is silent on this point. (Match quality: `none`) |\n\n---\n\n### **4. Conflicts**\n\nThere is a critical discrepancy between the patient's reported intake history and the historical FHIR record that must be clinically reconciled:\n\n* **Discrepancy on Prior Pregnancy Loss (Assertion 3)**:\n  * **Source Note Statement**: The patient verbally *\"Denies any prior pregnancy losses.\"*\n  * **FHIR Record Evidence**: `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f` records a verified, resolved `\"Miscarriage in first trimester\"` (SNOMED 19169002) with onset `2015-10-30` and abatement `2015-11-07`. (Additionally, `Condition/f1ad77ad-4161-4355-bda5-39b55732475e` records a resolved history of `\"Fetus with chromosomal abnormality\"` during that same period).\n  * **Orchestrator Position**: Neither the verbal denial nor the recorded EHR history is preferred. Clinical staff must interview the patient to determine whether the 2015 miscarriage occurred, ensuring the record is safe and accurate before recalculating obstetric risk.\n\n---\n\n### **5. Gaps**\n\n* **Record Silence (Negations)**:\n  * **Assertion 4** (*\"No history of hypertensive disorders of pregnancy\"*) and **Assertion 5** (*\"Reports no chronic conditions\"*) are assertions of clinical absence. Since the FHIR record contains no contradicting data and no active chronic/hypertensive conditions, the record is silent. To avoid recording missing data as a confirmed negative finding, these have been classified as `unresolvable` rather than `new_candidate`.\n* **Step/Grounding Validation**:\n  * No grounding entries were downgraded during consistency checks. All `partial`, `equivalent`, and `contradictory` matches correctly cited their existing FHIR logical resource IDs.\n  * Clinical reasoning operations ($apply and $evaluate) cannot execute due to missing endpoint registrations.\n\n---\n\n### **6. Proposed Execution (Verbatim Handoff)**\n\nBelow is the verbatim report from the CareFlow Execution Agent describing what this candidate care-state package implies for clinical and operational workflows:\n\n```markdown\n## Proposed and Unexecuted CareFlow Execution Plan\n\n*Disclaimer: The following plan consists entirely of proposed actions. No tasks have been scheduled, executed, persisted, or dispatched, and no FHIR resources have been created. This is a report on what the computable care-state package implies.*\n\n---\n\n### Conflicts requiring resolution\n\nDownstream clinical execution cannot safely proceed until the following data-integrity conflict is resolved by a human operator:\n\n#### 1. Discrepancy in Obstetric History (Prior Pregnancy Loss)\n* **Reconciled Assertion**: Assertion 3 \u2014 *\"Denies any prior pregnancy losses.\"* (Kind: `Condition`, Status: `conflicting`)\n* **Existing Record**: `Condition/1f98d1c1-0118-47aa-8bfb-008d1d688a6f` (Resolved miscarriage in the first trimester from October 2015).\n* **Implied Action**: A reconciliation task to resolve the clinical discrepancy between the patient's verbal denial and the historical EHR record.\n* **Proposed Owner**: Clinical Intake Staff / Obstetric Clinician (e.g., Midwife or Obstetrician).\n* **Unmet Preconditions**: Direct verbal clarification with the patient during the intake visit to confirm if the October 2015 event occurred, followed by updating either the active history or correcting the historical EHR record.\n\n---\n\n### Implied work items\n\nAside from the conflict resolution task described above, there is **no new clinical work implied** by this care-state package:\n\n* **No Candidate Assertions**: There are no assertions with a status of `new_candidate`. The clinical presentations and uncomplicated status (Assertions 1 and 2) are already fully represented in the active record (`Encounter/492cf9e9-6d99-4cc7-b901-75f1e7bc330c` and `Condition/9dacfb25-78f1-4ffc-a084-ce02d2092b24`).\n* **Negation Gaps**: Assertions 4 (\"No history of hypertensive disorders of pregnancy\") and 5 (\"Reports no chronic conditions\") are recorded as negations where the existing medical record is silent. These do not imply new action items or interventions, although they should be verbally verified during intake.\n* **Downstream CarePlan Gating**: Initiating, customizing, or executing patient-specific care plans under `PlanDefinition/9dbd5bef-7198-41f9-a575-9e1beff90df9` (WHOANC8) is currently gated by the resolution of the obstetric history conflict. A reliable history of pregnancy loss is a key prerequisite for safely calculating obstetric risk and applying prenatal clinical protocols.\n```"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

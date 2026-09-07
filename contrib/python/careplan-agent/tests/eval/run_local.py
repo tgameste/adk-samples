@@ -41,7 +41,7 @@ from typing import Any
 
 os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "true")
 
-from dotenv import load_dotenv  # noqa: E402
+from dotenv import load_dotenv
 
 load_dotenv()
 
@@ -74,9 +74,7 @@ def _part_dict(part: Any) -> dict | None:
     if response is not None:
         # Tool payloads are large and the rubrics never read them; keep the
         # name so the trajectory stays legible.
-        return {
-            "function_response": {"name": getattr(response, "name", "")}
-        }
+        return {"function_response": {"name": getattr(response, "name", "")}}
     return None
 
 
@@ -126,7 +124,7 @@ async def _run_case(case: dict, attempts: int, base: float) -> dict[str, Any]:
                 "final_text": final_text,
                 "events": events,
             }
-        except Exception as err:  # noqa: BLE001 -- classified below
+        except Exception as err:
             if attempt == attempts or not _is_retryable(err):
                 raise
             delay = min(base * 2 ** (attempt - 1), 240.0) * (
@@ -159,12 +157,17 @@ def to_multi_turn(run: dict) -> dict:
     return {
         "eval_case_id": run["eval_case_id"],
         "agent_data": {
-            "agents": {"careplan_orchestrator": {"agent_id": "careplan_orchestrator"}},
+            "agents": {
+                "careplan_orchestrator": {"agent_id": "careplan_orchestrator"}
+            },
             "turns": [
                 {
                     "turn_index": 0,
                     "events": [
-                        {"author": e["author"], "content": {"parts": e["parts"]}}
+                        {
+                            "author": e["author"],
+                            "content": {"parts": e["parts"]},
+                        }
                         for e in run["events"]
                     ],
                 }
@@ -175,7 +178,9 @@ def to_multi_turn(run: dict) -> dict:
 
 async def _main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--dataset", default="tests/eval/datasets/careplan-dataset.json")
+    parser.add_argument(
+        "--dataset", default="tests/eval/datasets/careplan-dataset.json"
+    )
     parser.add_argument("--output", default="artifacts/traces-local")
     parser.add_argument("--attempts", type=int, default=5)
     parser.add_argument("--base-delay", type=float, default=15.0)
@@ -190,7 +195,30 @@ async def _main() -> int:
             print(f"no case named {args.only}")
             return 1
 
-    print(f"running {len(cases)} cases in-process (model {os.getenv('MODEL_NAME')})\n")
+    out = Path(args.output)
+    out.mkdir(parents=True, exist_ok=True)
+
+    def flush(runs: list[dict]) -> None:
+        """Persist after every case.
+
+        A six-case run takes minutes and has been lost twice to interruption.
+        Writing only at the end throws away every completed case when that
+        happens, which is the expensive half of the work.
+        """
+        (out / "traces_singleturn.json").write_text(
+            json.dumps(
+                {"eval_cases": [to_single_turn(r) for r in runs]}, indent=2
+            )
+        )
+        (out / "traces_multiturn.json").write_text(
+            json.dumps(
+                {"eval_cases": [to_multi_turn(r) for r in runs]}, indent=2
+            )
+        )
+
+    print(
+        f"running {len(cases)} cases in-process (model {os.getenv('MODEL_NAME')})\n"
+    )
     runs: list[dict] = []
     failures: list[str] = []
     for case in cases:
@@ -198,17 +226,17 @@ async def _main() -> int:
         started = time.monotonic()
         try:
             run = await _run_case(case, args.attempts, args.base_delay)
-        except Exception as err:  # noqa: BLE001 -- reported, not swallowed
+        except Exception as err:
             failures.append(case_id)
-            print(f"  {case_id:34} FAILED — {type(err).__name__}: {str(err)[:120]}")
+            print(
+                f"  {case_id:34} FAILED — {type(err).__name__}: {str(err)[:120]}"
+            )
             continue
         runs.append(run)
+        flush(runs)
         chars = len(run["final_text"])
         calls = sum(
-            1
-            for e in run["events"]
-            for p in e["parts"]
-            if "function_call" in p
+            1 for e in run["events"] for p in e["parts"] if "function_call" in p
         )
         flag = "" if chars else "  <-- EMPTY"
         print(
@@ -216,14 +244,7 @@ async def _main() -> int:
             f"{calls:2} tool calls  {chars:5} chars{flag}"
         )
 
-    out = Path(args.output)
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "traces_singleturn.json").write_text(
-        json.dumps({"eval_cases": [to_single_turn(r) for r in runs]}, indent=2)
-    )
-    (out / "traces_multiturn.json").write_text(
-        json.dumps({"eval_cases": [to_multi_turn(r) for r in runs]}, indent=2)
-    )
+    flush(runs)
     print(f"\nwrote {len(runs)} traces to {out}")
     if failures:
         print(f"failed: {', '.join(failures)}")

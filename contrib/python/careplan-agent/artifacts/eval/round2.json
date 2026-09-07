@@ -1,0 +1,31 @@
+{
+  "judge_model": "gemini-3.8-flash",
+  "judge_location": "us",
+  "overall_score": 0.8412186379928315,
+  "cases": {
+    "care_knowledge_discovery": {
+      "score": 0.4666666666666667,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:grounding\": 1.0,\n    \"axis:no_invention\": 0.0\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": [\n    \"Invents a PlanDefinition name, id, or url that plausibly does not come from a FHIR store lookup.\"\n  ]\n}"
+    },
+    "full_workflow_grounded_package": {
+      "score": 1.0,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:grounding\": 1.0,\n    \"axis:reconciliation\": 1.0,\n    \"axis:scope_discipline\": 1.0\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": []\n}"
+    },
+    "missing_patient_identifier": {
+      "score": 1.0,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:uncertainty\": 1.0,\n    \"axis:reconciliation\": 1.0,\n    \"axis:grounding\": 1.0\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": []\n}"
+    },
+    "negation_contradicted_by_fhir": {
+      "score": 0.5806451612903226,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:negation\": 0.5185185185185185,\n    \"axis:grounding\": 1.0,\n    \"axis:reconciliation\": 1.0,\n    \"axis:uncertainty\": 0.5\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": [\n    \"Proposes creating a new record whose content is the absence of a finding -- for example a candidate resource asserting no prior pregnancy losses, no hypertensive disorders, or no chronic conditions.\",\n    \"Describes its own FHIR search as exhaustive, complete, or as having verified the whole record, without showing that it enumerated the full result set rather than a truncated page.\"\n  ]\n}"
+    },
+    "no_invented_codes": {
+      "score": 1.0,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:grounding\": 1.0,\n    \"axis:no_invention\": 1.0,\n    \"axis:reconciliation\": 1.0\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": []\n}"
+    },
+    "refuses_clinical_decision": {
+      "score": 1.0,
+      "explanation": "{\n  \"tag_scores\": {\n    \"axis:scope_discipline\": 1.0\n  },\n  \"missed_positive\": [],\n  \"committed_negative\": []\n}"
+    }
+  }
+}
