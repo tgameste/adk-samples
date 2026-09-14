@@ -10,6 +10,7 @@ from google.adk.agents.readonly_context import ReadonlyContext
 from google.adk.integrations.skill_registry.gcp_skill_registry import (
     GCPSkillRegistry,
 )
+from google.adk.models import Gemini
 from google.adk.skills import Frontmatter, Skill, SkillRegistry
 from google.adk.tools.mcp_tool import (
     McpToolset,
@@ -19,7 +20,7 @@ from google.adk.tools.mcp_tool import (
 from google.adk.tools.skill_toolset import SkillToolset
 from mcp import StdioServerParameters
 
-from nurse_handover import fhir_source, tools
+from nurse_handover import fhir_source, summary, tools
 
 _, project_id = google.auth.default()
 os.environ.setdefault("GOOGLE_CLOUD_PROJECT", project_id or "")
@@ -351,7 +352,14 @@ def load_agent(name: str = "nurse_handover_assistant") -> LlmAgent:
             "requires the nurse's explicit confirmation."
         ),
         instruction=INSTRUCTION,
-        model=os.environ.get("AGENT_MODEL_NAME", "gemini-3.5-flash"),
+        # A Gemini instance rather than a bare model name so the retry policy
+        # travels with it. Passing a string lets ADK build a default client
+        # with no retries, and since 1.38 a 429 surfaces as a hard error
+        # instead of being ridden out, which ends the nurse's turn.
+        model=Gemini(
+            model=os.environ.get("AGENT_MODEL_NAME", "gemini-3.5-flash"),
+            retry_options=summary.RETRY_OPTIONS,
+        ),
         tools=agent_tools,
     )
 

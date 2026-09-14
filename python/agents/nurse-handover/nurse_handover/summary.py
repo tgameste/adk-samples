@@ -217,6 +217,29 @@ def generation_config(
     )
 
 
+# google-adk 1.38+ turns a 429 from the model into a hard error rather than
+# letting the client ride it out, so a request that used to be retried now
+# aborts the whole turn. Section prompts below are dispatched concurrently,
+# which is precisely where the per-project quota gets hit, so a bare client
+# fails a whole document because one of its sections was throttled.
+RETRY_OPTIONS = types.HttpRetryOptions(
+    attempts=6,
+    initial_delay=2.0,
+    max_delay=60.0,
+    exp_base=2.0,
+    jitter=1.0,
+    http_status_codes=[429, 500, 502, 503, 504],
+)
+
+
+def default_client() -> genai.Client:
+    """A genai client that survives a transient quota blip."""
+
+    return genai.Client(
+        http_options=types.HttpOptions(retry_options=RETRY_OPTIONS)
+    )
+
+
 class Summarizer:
     """Generates a multi-section clinical document from a patient record."""
 
@@ -227,7 +250,7 @@ class Summarizer:
         client: genai.Client | None = None,
         spec: DocumentSpec = ISBAR_SPEC,
     ):
-        self.client = client or genai.Client()
+        self.client = client or default_client()
         self.section_model = section_model
         self.summary_model = summary_model
         self.generation_config = generation_config(spec.system_instruction)

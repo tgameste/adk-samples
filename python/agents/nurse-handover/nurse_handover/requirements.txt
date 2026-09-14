@@ -1,5 +1,13 @@
 # Used by `adk deploy cloud_run`, which copies this package to
 # /app/agents/nurse_handover and pip-installs this file.
+#
+# This file is resolved independently of uv.lock, so the versions that matter
+# have to be stated here too -- pinning them only in pyproject.toml leaves
+# this service free to install anything.
 mcp>=1.9.0
 pyyaml>=6.0.2
 google-auth>=2.38.0
+# Security floor. Held under 2.0 to match pyproject.toml; every google-adk
+# before 1.38.0 pins `starlette<1` and would drag starlette back down.
+google-adk>=1.38.0,<2
+starlette>=1.0.1

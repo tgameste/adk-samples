@@ -1,9 +1,7 @@
 """Tests for Skill Registry integration."""
 
-import asyncio
 
 import pytest
-
 from nurse_handover import agent
 
 

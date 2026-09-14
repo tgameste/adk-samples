@@ -15,11 +15,24 @@ keywords = ['agent-catalog', 'adk', 'agent']
 readme = "README.md"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "google-adk>=1.13.0",
+    # Floored at 1.38.0 for starlette: every google-adk before it pins
+    # `starlette<1`, which makes a 1.x starlette unresolvable no matter what
+    # this project asks for. 1.38.0 is the first release to require
+    # `starlette>=1.3.1`, and it stays on the ADK 1.x line, so the a2a-sdk
+    # pin below still holds. Held under 2.0 deliberately: the 2.x line is a
+    # separate migration, and this floor exists to carry a security fix, not
+    # a major upgrade.
+    "google-adk>=1.38.0,<2",
     "google-auth>=2.38.0",
     "mcp>=1.9.0",
     "pyyaml>=6.0.2",
     "uvicorn>=0.34.3",
+    # Stated directly even though google-adk already requires a higher
+    # version. This is a security floor, not a compatibility one, so it
+    # should fail resolution rather than silently regress if the ADK pin
+    # ever relaxes again — as it did in google-adk 2.0.0, which briefly
+    # went back to `starlette<1`.
+    "starlette>=1.0.1",
     # google.adk.a2a imports the a2a-sdk package at module load; without it
     # `import google.adk.a2a.utils.agent_to_a2a` fails at runtime even though
     # the ADK submodule is present in the wheel. Upper-pinned to <1.0 because
@@ -98,7 +111,10 @@ extend_exclude = ["scripts", "deployment"]
 # uvicorn: served on the CLI (adk api_server, make a2a).
 # a2a-sdk: required at runtime by google.adk.a2a but never imported directly
 #   by our source, so deptry cannot see the dependency.
-DEP002 = ["uvicorn", "a2a-sdk"]
+# starlette: `to_a2a` returns a Starlette app and uvicorn serves it, so it is
+#   a real runtime dependency with no import site of ours. Declared anyway to
+#   hold the security floor; deptry only sees the missing import.
+DEP002 = ["uvicorn", "a2a-sdk", "starlette"]
 
 [[tool.uv.index]]
 name = "default"
