@@ -24,7 +24,17 @@ dependencies = [
     # a major upgrade.
     "google-adk>=1.38.0,<2",
     "google-auth>=2.38.0",
-    "mcp>=1.9.0",
+    # Transitive via authlib (pulled in by google-adk). Stated directly as a
+    # security floor for CVE-2026-49852: joserfc before 1.6.8 accepts
+    # attacker-forged HMAC tokens when the verification key is empty or None.
+    # authlib only asks for `joserfc>=1.6.1`, so without this floor the
+    # resolver is free to settle back on a vulnerable release.
+    "joserfc>=1.6.8",
+    # Floored at 1.28.1 for CVE-2026-59950: the deprecated
+    # `mcp.server.websocket.websocket_server` transport accepted handshakes
+    # without Host or Origin validation. Held under 2.0 to stay inside
+    # google-adk's `mcp>=1.24,<2` range.
+    "mcp>=1.28.1,<2",
     "pyyaml>=6.0.2",
     "uvicorn>=0.34.3",
     # Stated directly even though google-adk already requires a higher
